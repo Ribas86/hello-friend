@@ -31,11 +31,21 @@ export const Route = createFileRoute("/sitemap.xml")({
             .filter((d) => d.slug !== MAINTENANCE_DIRECTION)
             .map((d) => `/directions/${d.slug}`),
           ...site.services.map((s) => `/services/${s.slug}`),
-          ...articles.map((a) => `/articles/${a.slug}`),
           ...(projects.length ? ["/projects", ...projects.map((p) => `/projects/${p.slug}`)] : []),
         ];
-        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths
-          .map((p) => `  <url><loc>${esc(base + p)}</loc></url>`)
+        // У статей есть дата публикации — отдаём её как lastmod, у остальных страниц даты нет
+        const entries: { path: string; lastmod?: string }[] = [
+          ...paths.map((path) => ({ path })),
+          ...articles.map((a) => ({
+            path: `/articles/${a.slug}`,
+            ...(a.publishedAt ? { lastmod: a.publishedAt.slice(0, 10) } : {}),
+          })),
+        ];
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries
+          .map(
+            (e) =>
+              `  <url><loc>${esc(base + e.path)}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}</url>`,
+          )
           .join("\n")}\n</urlset>\n`;
         return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8" } });
       },

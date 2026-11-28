@@ -37,6 +37,21 @@ export const Route = createFileRoute("/articles/$slug")({
 
 function Page() {
   const a = Route.useLoaderData();
+  const { site } = Route.useRouteContext();
+  const url = `${site.baseUrl}/articles/${a.slug}`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    ...(a.summary ? { description: a.summary } : {}),
+    ...(a.cover ? { image: `${site.baseUrl}${a.cover}?w=1200` } : {}),
+    ...(a.publishedAt ? { datePublished: a.publishedAt } : {}),
+    ...(a.topic ? { articleSection: a.topic.title } : {}),
+    inLanguage: "ru",
+    mainEntityOfPage: url,
+    author: { "@type": "Organization", name: site.company.name, url: site.baseUrl },
+    publisher: { "@type": "Organization", name: site.company.name, url: site.baseUrl },
+  };
   const date = a.publishedAt
     ? new Date(a.publishedAt).toLocaleDateString("ru-RU", {
         day: "numeric",
@@ -62,6 +77,10 @@ function Page() {
             />
           )}
           <div className="article-body" dangerouslySetInnerHTML={{ __html: a.body }} />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
+          />
           {a.direction && (
             <aside className="mt-12 rounded-2xl border bg-card p-6 shadow-card sm:p-8">
               <p className="text-sm font-semibold text-primary">Услуги по теме</p>

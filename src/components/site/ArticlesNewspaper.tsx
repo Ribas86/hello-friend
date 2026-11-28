@@ -47,7 +47,7 @@ export function ArticlesNewspaper({ items }: { items: ArticleSummary[] }) {
               {lead.cover && (
                 <img
                   src={`${lead.cover}?w=900`}
-                  alt=""
+                  alt={lead.title}
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover grayscale-[.15]"
                 />

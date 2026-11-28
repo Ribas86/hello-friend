@@ -71,7 +71,7 @@ function Page() {
                   {a.cover && (
                     <img
                       src={`${a.cover}?w=800`}
-                      alt=""
+                      alt={a.title}
                       loading="lazy"
                       className="aspect-[16/9] w-full object-cover"
                     />

@@ -126,6 +126,14 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient, site } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Картинка для ссылок в мессенджерах: обложка статьи, если страница её даёт, иначе общая
+  const pageImage = useRouterState({
+    select: (s) => {
+      const data = s.matches[s.matches.length - 1]?.loaderData as { cover?: unknown } | undefined;
+      return typeof data?.cover === "string" && data.cover.startsWith("/") ? data.cover : null;
+    },
+  });
+  const ogImage = pageImage ? `${site.baseUrl}${pageImage}?w=1200` : `${site.baseUrl}/og.jpg`;
   const url = site.baseUrl + (pathname === "/" ? "/" : pathname.replace(/\/+$/, ""));
   // iOS Safari показывает :active (подсветку карточек при касании) только если на странице есть обработчик touchstart
   useEffect(() => {
@@ -159,9 +167,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <link rel="canonical" href={url} />
       <meta property="og:url" content={url} />
-      <meta property="og:image" content={`${site.baseUrl}/og.jpg`} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
+      <meta property="og:image" content={ogImage} />
+      {!pageImage && <meta property="og:image:width" content="1200" />}
+      {!pageImage && <meta property="og:image:height" content="630" />}
       {site.noindex && <meta name="robots" content="noindex, nofollow" />}
       <script
         type="application/ld+json"
