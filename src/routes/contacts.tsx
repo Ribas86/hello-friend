@@ -6,7 +6,7 @@ import { PageHero, Section, ContactNotice, seo } from "@/components/site/blocks"
 export const Route = createFileRoute("/contacts")({
   head: () =>
     seo(
-      "Контакты",
+      "Контакты и реквизиты",
       "Контакты ООО «Центр «Квэлити»»: консультация, расчёт стоимости, обследование объекта и договор обслуживания.",
       { geo: true },
     ),
@@ -19,7 +19,7 @@ function Page() {
     <>
       <PageHero
         eyebrow="Контакты"
-        title="Свяжитесь с нами"
+        title="Контакты и реквизиты"
         lead="Контактные данные компании будут опубликованы здесь. Предварительную стоимость можно узнать в калькуляторе."
       />
       <Section>

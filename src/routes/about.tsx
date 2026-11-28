@@ -6,7 +6,7 @@ import { PageHero, Section, CtaBand, seo } from "@/components/site/blocks";
 export const Route = createFileRoute("/about")({
   head: () =>
     seo(
-      "О компании",
+      "О компании: монтаж и обслуживание систем безопасности",
       "ООО «Центр «Квэлити»» — проектирование, монтаж, модернизация и техническое обслуживание.",
     ),
   component: Page,
@@ -18,7 +18,7 @@ function Page() {
     <>
       <PageHero
         eyebrow="О компании"
-        title={company.name}
+        title={`О компании «${company.short}»`}
         lead={`${company.years ? `${company.years} лет занимаемся` : "Занимаемся"} проектированием, поставкой оборудования, монтажом, настройкой, модернизацией и техническим обслуживанием систем безопасности.`}
       />
       <Section title="Наш подход">
