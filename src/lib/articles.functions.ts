@@ -121,6 +121,14 @@ export const getArticles = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/**
+ * Раздел «Источники» хранится в тексте статьи в CMS, но на сайте не показывается:
+ * вырезаем его от заголовка до следующего заголовка h2 или до конца текста.
+ */
+export function hideSources(html: string): string {
+  return html.replace(/<h2[^>]*>\s*Источники\s*<\/h2>[\s\S]*?(?=<h2[\s>]|$)/g, "");
+}
+
 export const getArticle = createServerFn({ method: "GET" })
   .inputValidator((slug: string) => slug)
   .handler(async ({ data: slug }): Promise<Article | null> => {
@@ -129,7 +137,7 @@ export const getArticle = createServerFn({ method: "GET" })
     if (!r) return null;
     return {
       ...summaryOf(r),
-      body: clean(r.body ?? ""),
+      body: hideSources(clean(r.body ?? "")),
       seoTitle: r.seo_title,
       seoDescription: r.seo_description,
     };
