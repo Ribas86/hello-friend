@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import type { Pic } from "@/lib/images";
-import { clip } from "@/lib/utils";
+import { clip, pageTitle } from "@/lib/utils";
 import { Breadcrumbs, Picture, type Crumb } from "./media";
 
 export function PageHero({
@@ -187,7 +187,7 @@ export function CtaBand({ title, text }: { title: string; text?: string }) {
 export function seo(title: string, description: string, opts: { geo?: boolean } = {}) {
   const base = title.replace(/ — Центр Квэлити$/, "");
   const withGeo = opts.geo ? `${base} ${region.inTitle}` : base;
-  const t = `${withGeo} — Центр Квэлити`;
+  const t = pageTitle(withGeo);
   const suffix = opts.geo ? ` ${region.full}.` : "";
   description = clip(description, 160 - suffix.length) + suffix;
   return {

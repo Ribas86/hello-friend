@@ -16,3 +16,15 @@ export function clip(text: string, max = 160): string {
       .replace(/[,.;:—-]+$/, "") + "…"
   );
 }
+
+/** Длина заголовка, после которой Яндекс обычно обрезает его в выдаче. */
+export const TITLE_MAX = 70;
+
+/**
+ * Заголовок страницы для поиска: с названием компании в конце, если помещается.
+ * Длинный заголовок отдаём без «— Центр Квэлити», чтобы Яндекс не обрезал смысловую часть.
+ */
+export function pageTitle(title: string, brand = "Центр Квэлити"): string {
+  const full = `${title} — ${brand}`;
+  return full.length > TITLE_MAX ? title : full;
+}

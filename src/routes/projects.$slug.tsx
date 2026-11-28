@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { getProject } from "@/lib/projects.functions";
 import { PageHero, Section, CtaBand } from "@/components/site/blocks";
-import { clip } from "@/lib/utils";
+import { clip, pageTitle } from "@/lib/utils";
 
 export const Route = createFileRoute("/projects/$slug")({
   loader: async ({ params }) => {
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/projects/$slug")({
   },
   head: ({ loaderData: p }) => {
     if (!p) return {};
-    const title = `${p.seoTitle || p.title} — Центр Квэлити`;
+    const title = pageTitle(p.seoTitle || p.title);
     const description = clip(p.seoDescription || p.summary || p.task);
     return {
       meta: [

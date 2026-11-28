@@ -3,7 +3,7 @@ import { getArticle } from "@/lib/articles.functions";
 import { getSiteContent } from "@/lib/cms.functions";
 import { DirectionLink } from "@/components/site/media";
 import { ArrowRight } from "lucide-react";
-import { clip } from "@/lib/utils";
+import { clip, pageTitle } from "@/lib/utils";
 import { PageHero, Section, CtaBand } from "@/components/site/blocks";
 
 export const Route = createFileRoute("/articles/$slug")({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/articles/$slug")({
   },
   head: ({ loaderData: a }) => {
     if (!a) return {};
-    const title = `${a.seoTitle || a.title} — Центр Квэлити`;
+    const title = pageTitle(a.seoTitle || a.title);
     const description = clip(a.seoDescription || a.summary);
     return {
       meta: [
