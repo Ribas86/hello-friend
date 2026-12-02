@@ -20,4 +20,8 @@ for p in ${CHECK_PATHS:-}; do
   [ -n "${CHECK_TEXT:-}" ] && printf ", «%s» найдено: %s" "$CHECK_TEXT" "$(grep -c "$CHECK_TEXT" <<<"$body" || true)"
   echo
 done
+# ошибки сайта при обращении к CMS за последние минуты (только чтение журнала)
+if [ -n "${CHECK_PATHS:-}" ]; then
+  docker compose logs --since 3m site </dev/null 2>&1 | grep -a "CMS" | tail -n 5 || true
+fi
 rm -rf /tmp/cms-content
