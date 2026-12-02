@@ -25,6 +25,7 @@ import {
   businessObjects,
   homeObjects,
   residentialObjects,
+  stepPhases,
   steps,
   maintenanceWorks,
 } from "@/lib/site";
@@ -209,7 +210,7 @@ function Index() {
       )}
 
       <Section eyebrow="Как мы работаем" title="Этапы работы" compactLg>
-        <Steps items={steps} />
+        <Steps items={steps} phases={stepPhases} />
       </Section>
 
       <Section eyebrow="Сотрудничество" title="Варианты сотрудничества">

@@ -115,15 +115,66 @@ function stepsLgCols(n: number): string {
   return STEPS_LG_COLS[best] ?? "lg:grid-cols-5";
 }
 
-export function Steps({ items, dark }: { items: string[]; dark?: boolean | undefined }) {
+type StepPhase = { title: string; from: number; to: number };
+
+export function Steps({
+  items,
+  dark,
+  phases,
+}: {
+  items: string[];
+  dark?: boolean | undefined;
+  /** Группировка этапов в фазы — только для ПК */
+  phases?: StepPhase[] | undefined;
+}) {
   return (
     <>
       {/* Телефон и планшет — линия-«кабель» с сигналом по прокрутке */}
       <div className="lg:hidden">
         <StepsSignal items={items} dark={dark} />
       </div>
-      <StepsGrid items={items} dark={dark} />
+      {phases ? (
+        <StepsPhases items={items} phases={phases} />
+      ) : (
+        <StepsGrid items={items} dark={dark} />
+      )}
     </>
+  );
+}
+
+/** ПК: фазы-колонки с номером на общей линии */
+function StepsPhases({ items, phases }: { items: string[]; phases: StepPhase[] }) {
+  return (
+    <ol
+      className="relative hidden gap-6 lg:grid"
+      style={{ gridTemplateColumns: `repeat(${phases.length}, minmax(0, 1fr))` }}
+    >
+      <span
+        aria-hidden
+        className="absolute top-[26px] h-1 rounded-full bg-gradient-to-r from-[#00a9c2] via-[#5fe3f5] to-[#00a9c2] opacity-60"
+        style={{ left: `${50 / phases.length}%`, right: `${50 / phases.length}%` }}
+      />
+      {phases.map((p, k) => (
+        <li key={p.title} className="relative flex flex-col">
+          <div className="flex justify-center">
+            <span className="relative z-[1] flex h-14 w-14 items-center justify-center rounded-2xl bg-primary font-display text-2xl font-bold text-white shadow-[0_0_18px_rgb(0_169_194/.5)]">
+              {k + 1}
+            </span>
+          </div>
+          <div className="mt-5 flex-1 rounded-2xl border bg-card p-5 text-card-foreground shadow-card">
+            <p className="font-semibold">{p.title}</p>
+            <ul className="mt-3 space-y-2">
+              {items.slice(p.from, p.to + 1).map((s) => (
+                <li key={s} className="flex gap-2 text-sm text-muted-foreground">
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 

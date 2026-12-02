@@ -74,6 +74,14 @@ export const steps = [
   "Дальнейшее обслуживание по согласованным условиям",
 ];
 
+/** Этапы работ, сгруппированные в фазы (ПК): from–to — индексы в steps */
+export const stepPhases = [
+  { title: "Заявка и обследование", from: 0, to: 2 },
+  { title: "Решение и смета", from: 3, to: 5 },
+  { title: "Монтаж и сдача", from: 6, to: 8 },
+  { title: "Обслуживание", from: 9, to: 9 },
+];
+
 export const businessObjects = [
   {
     title: "Склады и логистические комплексы",
