@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Запускается на тестовом сервере из workflow cms-articles: копирует контент и картинки в контейнер CMS и пишет их в базу.
-# SCRIPT — скрипт записи (по умолчанию статьи), PAGE_PREFIX — раздел сайта для проверки страниц.
+# SCRIPT — скрипт записи (articles-publish, services-publish, services-prices, calc-publish) (по умолчанию статьи), PAGE_PREFIX — раздел сайта для проверки страниц.
 set -euo pipefail
 cd /opt/quality
 docker compose exec -T cms rm -rf /app/content </dev/null
@@ -12,5 +12,12 @@ sleep 65
 for s in $SLUGS; do
   printf "%s: " "$s"
   curl -s -o /dev/null -w "%{http_code}\n" "http://localhost/${PAGE_PREFIX:-articles}/$s"
+done
+# CHECK_PATHS — произвольные адреса для проверки, CHECK_TEXT — текст, который должен быть на странице
+for p in ${CHECK_PATHS:-}; do
+  body=$(curl -s -w "\n%{http_code}" "http://localhost$p")
+  printf "%s: %s" "$p" "$(tail -n1 <<<"$body")"
+  [ -n "${CHECK_TEXT:-}" ] && printf ", «%s» найдено: %s" "$CHECK_TEXT" "$(grep -c "$CHECK_TEXT" <<<"$body" || true)"
+  echo
 done
 rm -rf /tmp/cms-content

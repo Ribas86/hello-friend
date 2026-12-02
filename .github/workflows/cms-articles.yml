@@ -1,6 +1,6 @@
 name: CMS articles (test)
 # Публикация статей и услуг в CMS на ТЕСТОВОМ сервере. Запускается пушем в ветку cms-articles.
-# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs, services-publish.mjs или services-prices.mjs) ниже.
+# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs, services-publish.mjs, services-prices.mjs или calc-publish.mjs) ниже.
 on:
   push:
     branches: [cms-articles]
@@ -28,11 +28,13 @@ jobs:
           scp -i ~/.ssh/id_deploy -r cms/content/. "$DEPLOY_USER@$DEPLOY_HOST:/tmp/cms-content/"
           scp -i ~/.ssh/id_deploy "cms/scripts/$SCRIPT" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/cms-content/"
           scp -i ~/.ssh/id_deploy cms/scripts/articles-remote.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/cms-content/"
-          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "CONTENT_FILE='$CONTENT_FILE' SLUGS='$SLUGS' SCRIPT='$SCRIPT' PAGE_PREFIX='$PAGE_PREFIX' bash /tmp/cms-content/articles-remote.sh"
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "CONTENT_FILE='$CONTENT_FILE' SLUGS='$SLUGS' SCRIPT='$SCRIPT' PAGE_PREFIX='$PAGE_PREFIX' CHECK_PATHS='$CHECK_PATHS' CHECK_TEXT='$CHECK_TEXT' bash /tmp/cms-content/articles-remote.sh"
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: services-2026-12.json
-          SCRIPT: services-publish.mjs
-          PAGE_PREFIX: services
-          SLUGS: ohrannaya-signalizaciya turnikety videodomofony vols-sks
+          CONTENT_FILE: calc-2027.json
+          SCRIPT: calc-publish.mjs
+          PAGE_PREFIX: ""
+          SLUGS: ""
+          CHECK_PATHS: /calculator
+          CHECK_TEXT: Видеодомофон

@@ -1,0 +1,672 @@
+{
+ "priceItems": [
+  {
+   "key": "cam",
+   "title": "Монтаж и подключение видеокамеры",
+   "unit": "шт.",
+   "price": 4050
+  },
+  {
+   "key": "camcfg",
+   "title": "Настройка видеокамеры",
+   "unit": "шт.",
+   "price": 1680
+  },
+  {
+   "key": "nvr",
+   "title": "Монтаж видеорегистратора, монитора и дисков",
+   "unit": "услуга",
+   "price": 11550
+  },
+  {
+   "key": "cabin",
+   "title": "Прокладка кабеля в помещении",
+   "unit": "м",
+   "price": 140
+  },
+  {
+   "key": "cabout",
+   "title": "Прокладка кабеля по улице в ПНД-трубе",
+   "unit": "м",
+   "price": 150
+  },
+  {
+   "key": "swold",
+   "title": "Монтаж коммутатора в существующий шкаф или на стену",
+   "unit": "шт.",
+   "price": 2310
+  },
+  {
+   "key": "swnew",
+   "title": "Монтаж коммутатора с установкой шкафа и розеток",
+   "unit": "шт.",
+   "price": 5780
+  },
+  {
+   "key": "wifi",
+   "title": "Монтаж и настройка Wi-Fi моста",
+   "unit": "шт.",
+   "price": 5780
+  },
+  {
+   "key": "ctrl",
+   "title": "Монтаж сетевого контроллера",
+   "unit": "шт.",
+   "price": 5780
+  },
+  {
+   "key": "reader",
+   "title": "Монтаж считывателя карт",
+   "unit": "шт.",
+   "price": 1680
+  },
+  {
+   "key": "lockmm",
+   "title": "Электромагнитный замок на металлическую дверь",
+   "unit": "шт.",
+   "price": 5780
+  },
+  {
+   "key": "lockmw",
+   "title": "Электромагнитный замок на деревянную дверь",
+   "unit": "шт.",
+   "price": 4620
+  },
+  {
+   "key": "lockem",
+   "title": "Электромеханический замок на металлическую дверь",
+   "unit": "шт.",
+   "price": 6930
+  },
+  {
+   "key": "lockew",
+   "title": "Электромеханический замок на деревянную дверь",
+   "unit": "шт.",
+   "price": 5780
+  },
+  {
+   "key": "closer",
+   "title": "Монтаж доводчика",
+   "unit": "шт.",
+   "price": 1680
+  },
+  {
+   "key": "button",
+   "title": "Монтаж кнопки выхода или управления",
+   "unit": "шт.",
+   "price": 1160
+  },
+  {
+   "key": "ups",
+   "title": "Монтаж блока бесперебойного питания",
+   "unit": "шт.",
+   "price": 2310
+  },
+  {
+   "key": "skudcfg",
+   "title": "Настройка СКУД, проверка и обучение (за точку прохода)",
+   "unit": "шт.",
+   "price": 3470
+  },
+  {
+   "key": "turn",
+   "title": "Монтаж и подключение турникета",
+   "unit": "шт.",
+   "price": 16800
+  },
+  {
+   "key": "barrier",
+   "title": "Монтаж автоматического шлагбаума под ключ",
+   "unit": "шт.",
+   "price": 46200
+  },
+  {
+   "key": "photo",
+   "title": "Монтаж фотоэлементов и радара безопасности",
+   "unit": "компл.",
+   "price": 4620
+  },
+  {
+   "key": "outreader",
+   "title": "Монтаж уличного считывателя",
+   "unit": "шт.",
+   "price": 3150
+  },
+  {
+   "key": "stand",
+   "title": "Монтаж стойки считывателя с бетонированием",
+   "unit": "шт.",
+   "price": 6930
+  },
+  {
+   "key": "trench",
+   "title": "Штробление асфальта с бетонированием",
+   "unit": "м",
+   "price": 4620
+  },
+  {
+   "key": "panel",
+   "title": "Монтаж охранного прибора с клавиатурой",
+   "unit": "шт.",
+   "price": 11550
+  },
+  {
+   "key": "alarmcfg",
+   "title": "Настройка охранной сигнализации",
+   "unit": "система",
+   "price": 11550
+  },
+  {
+   "key": "sens",
+   "title": "Монтаж проводного датчика или сирены",
+   "unit": "шт.",
+   "price": 2310
+  },
+  {
+   "key": "radio",
+   "title": "Монтаж радиоканального датчика или сирены",
+   "unit": "шт.",
+   "price": 3470
+  },
+  {
+   "key": "perim",
+   "title": "Монтаж датчиков охраны периметра",
+   "unit": "компл.",
+   "price": 8090
+  },
+  {
+   "key": "intercom",
+   "title": "Монтаж комплекта видеодомофона",
+   "unit": "компл.",
+   "price": 8090
+  }
+ ],
+ "scenarios": [
+  {
+   "slug": "videonablyudenie",
+   "title": "Видеонаблюдение",
+   "description": "Монтаж и настройка камер, регистратора, кабеля и сетевого оборудования.",
+   "questions": [
+    {
+     "text": "Сколько камер нужно установить?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": true,
+     "rules": [
+      {
+       "item": "cam",
+       "formula": "per_unit"
+      },
+      {
+       "item": "camcfg",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Нужно установить видеорегистратор?",
+     "kind": "yesno",
+     "required": true,
+     "rules": [
+      {
+       "item": "nvr",
+       "formula": "yes_no"
+      }
+     ]
+    },
+    {
+     "text": "Примерная длина кабеля в помещении",
+     "kind": "number",
+     "unit": "м",
+     "required": false,
+     "rules": [
+      {
+       "item": "cabin",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Примерная длина кабеля по улице",
+     "kind": "number",
+     "unit": "м",
+     "required": false,
+     "rules": [
+      {
+       "item": "cabout",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Коммутатор для IP-камер",
+     "kind": "single",
+     "required": true,
+     "options": [
+      {
+       "label": "Не нужен",
+       "rules": []
+      },
+      {
+       "label": "В существующий шкаф или на стену",
+       "rules": [
+        {
+         "item": "swold",
+         "formula": "fixed"
+        }
+       ]
+      },
+      {
+       "label": "С установкой шкафа и розеток",
+       "rules": [
+        {
+         "item": "swnew",
+         "formula": "fixed"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Нужен Wi-Fi мост для удалённой камеры?",
+     "kind": "yesno",
+     "required": true,
+     "rules": [
+      {
+       "item": "wifi",
+       "formula": "yes_no"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "skud",
+   "title": "СКУД на двери и проходы",
+   "description": "Замки, контроллеры, считыватели, турникеты и настройка доступа.",
+   "questions": [
+    {
+     "text": "Сколько металлических дверей оборудовать?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": false,
+     "rules": [
+      {
+       "item": "lockmm",
+       "formula": "per_unit"
+      },
+      {
+       "item": "ctrl",
+       "formula": "per_unit"
+      },
+      {
+       "item": "reader",
+       "formula": "per_unit"
+      },
+      {
+       "item": "button",
+       "formula": "per_unit"
+      },
+      {
+       "item": "skudcfg",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Сколько деревянных дверей оборудовать?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": false,
+     "rules": [
+      {
+       "item": "lockmw",
+       "formula": "per_unit"
+      },
+      {
+       "item": "ctrl",
+       "formula": "per_unit"
+      },
+      {
+       "item": "reader",
+       "formula": "per_unit"
+      },
+      {
+       "item": "button",
+       "formula": "per_unit"
+      },
+      {
+       "item": "skudcfg",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Сколько доводчиков установить?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": false,
+     "rules": [
+      {
+       "item": "closer",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Сколько турникетов установить?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": false,
+     "rules": [
+      {
+       "item": "turn",
+       "formula": "per_unit"
+      },
+      {
+       "item": "skudcfg",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Нужен блок бесперебойного питания?",
+     "kind": "yesno",
+     "required": true,
+     "rules": [
+      {
+       "item": "ups",
+       "formula": "yes_no"
+      }
+     ]
+    },
+    {
+     "text": "Примерная длина кабеля",
+     "kind": "number",
+     "unit": "м",
+     "required": false,
+     "rules": [
+      {
+       "item": "cabin",
+       "formula": "per_unit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "shlagbaum",
+   "title": "Шлагбаум",
+   "description": "Монтаж шлагбаума под ключ, фотоэлементы, считыватели и кабель.",
+   "questions": [
+    {
+     "text": "Сколько шлагбаумов установить?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": true,
+     "rules": [
+      {
+       "item": "barrier",
+       "formula": "per_unit"
+      },
+      {
+       "item": "skudcfg",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Сколько комплектов фотоэлементов или радара?",
+     "kind": "number",
+     "unit": "компл.",
+     "required": false,
+     "rules": [
+      {
+       "item": "photo",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Сколько считывателей на стойке (въезд по картам)?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": false,
+     "rules": [
+      {
+       "item": "outreader",
+       "formula": "per_unit"
+      },
+      {
+       "item": "stand",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Сколько кнопок управления?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": false,
+     "rules": [
+      {
+       "item": "button",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Примерная длина кабеля по улице",
+     "kind": "number",
+     "unit": "м",
+     "required": false,
+     "rules": [
+      {
+       "item": "cabout",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Штробление асфальта с бетонированием",
+     "kind": "number",
+     "unit": "м",
+     "required": false,
+     "rules": [
+      {
+       "item": "trench",
+       "formula": "per_unit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "signalizaciya",
+   "title": "Охранная сигнализация",
+   "description": "Прибор, проводные и радиоканальные датчики, охрана периметра.",
+   "questions": [
+    {
+     "text": "Новая система с прибором и клавиатурой?",
+     "kind": "yesno",
+     "required": true,
+     "rules": [
+      {
+       "item": "panel",
+       "formula": "yes_no"
+      },
+      {
+       "item": "alarmcfg",
+       "formula": "yes_no"
+      }
+     ]
+    },
+    {
+     "text": "Сколько проводных датчиков и сирен?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": false,
+     "rules": [
+      {
+       "item": "sens",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Сколько радиоканальных датчиков?",
+     "kind": "number",
+     "unit": "шт.",
+     "required": false,
+     "rules": [
+      {
+       "item": "radio",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Сколько комплектов охраны периметра?",
+     "kind": "number",
+     "unit": "компл.",
+     "required": false,
+     "rules": [
+      {
+       "item": "perim",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Нужен блок бесперебойного питания?",
+     "kind": "yesno",
+     "required": true,
+     "rules": [
+      {
+       "item": "ups",
+       "formula": "yes_no"
+      }
+     ]
+    },
+    {
+     "text": "Примерная длина кабеля",
+     "kind": "number",
+     "unit": "м",
+     "required": false,
+     "rules": [
+      {
+       "item": "cabin",
+       "formula": "per_unit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "videodomofon",
+   "title": "Видеодомофон",
+   "description": "Комплект видеодомофона, электрозамок, доводчик и кнопка выхода.",
+   "questions": [
+    {
+     "text": "Сколько комплектов видеодомофона?",
+     "kind": "number",
+     "unit": "компл.",
+     "required": true,
+     "rules": [
+      {
+       "item": "intercom",
+       "formula": "per_unit"
+      }
+     ]
+    },
+    {
+     "text": "Замок на дверь или калитку",
+     "kind": "single",
+     "required": true,
+     "options": [
+      {
+       "label": "Не нужен",
+       "rules": []
+      },
+      {
+       "label": "Электромагнитный, металлическая дверь",
+       "rules": [
+        {
+         "item": "lockmm",
+         "formula": "fixed"
+        }
+       ]
+      },
+      {
+       "label": "Электромагнитный, деревянная дверь",
+       "rules": [
+        {
+         "item": "lockmw",
+         "formula": "fixed"
+        }
+       ]
+      },
+      {
+       "label": "Электромеханический, металлическая дверь",
+       "rules": [
+        {
+         "item": "lockem",
+         "formula": "fixed"
+        }
+       ]
+      },
+      {
+       "label": "Электромеханический, деревянная дверь",
+       "rules": [
+        {
+         "item": "lockew",
+         "formula": "fixed"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "text": "Нужен доводчик?",
+     "kind": "yesno",
+     "required": true,
+     "rules": [
+      {
+       "item": "closer",
+       "formula": "yes_no"
+      }
+     ]
+    },
+    {
+     "text": "Нужна кнопка выхода?",
+     "kind": "yesno",
+     "required": true,
+     "rules": [
+      {
+       "item": "button",
+       "formula": "yes_no"
+      }
+     ]
+    },
+    {
+     "text": "Примерная длина кабеля",
+     "kind": "number",
+     "unit": "м",
+     "required": false,
+     "rules": [
+      {
+       "item": "cabin",
+       "formula": "per_unit"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "settings": {
+  "range_percent": 15,
+  "fixed_extra": 0,
+  "condition_coefficients": {},
+  "disclaimer": "Расчёт предварительный и не является офертой. Указана стоимость работ с НДС 5 %, оборудование и материалы — по запросу. Уличные работы при температуре ниже 0 °C или выше 30 °C — дороже на 20 %. Итоговая стоимость — после осмотра объекта."
+ }
+}
