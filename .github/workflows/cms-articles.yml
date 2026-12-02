@@ -32,9 +32,9 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: calc-2027.json
-          SCRIPT: calc-publish.mjs
+          CONTENT_FILE: service-prices-2026-12.json
+          SCRIPT: services-prices.mjs
           PAGE_PREFIX: ""
           SLUGS: ""
-          CHECK_PATHS: /calculator /services/ohrannaya-signalizaciya /services/turnikety /services/videodomofony /services/vols-sks /services/montazh /articles/dogovor-obsluzhivaniya-videonablyudeniya /articles/skud-dlya-biznes-centra
-          CHECK_TEXT: ₽
+          CHECK_PATHS: /prices /services/ustanovka-kamer /services/skud-montazh
+          CHECK_TEXT: Цены ниже
