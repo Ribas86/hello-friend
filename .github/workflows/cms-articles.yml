@@ -36,5 +36,5 @@ jobs:
           SCRIPT: calc-publish.mjs
           PAGE_PREFIX: ""
           SLUGS: ""
-          CHECK_PATHS: /calculator
-          CHECK_TEXT: Видеодомофон
+          CHECK_PATHS: /calculator /services/ohrannaya-signalizaciya /services/turnikety /services/videodomofony /services/vols-sks /services/montazh /articles/dogovor-obsluzhivaniya-videonablyudeniya /articles/skud-dlya-biznes-centra
+          CHECK_TEXT: ₽
