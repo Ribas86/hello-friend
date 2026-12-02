@@ -1,6 +1,6 @@
 import { region } from "@/lib/site";
 import { StepsSignal } from "./StepsSignal";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import type { Pic } from "@/lib/images";
@@ -142,7 +142,10 @@ export function Steps({
   );
 }
 
-/** ПК: фазы-колонки с номером на общей линии */
+/**
+ * ПК: фазы-колонки на общей линии. Как на телефоне: при прокрутке по линии идёт сигнал,
+ * и номера фаз загораются по очереди. При «уменьшении движения» всё горит сразу.
+ */
 function StepsPhases({
   items,
   phases,
@@ -152,41 +155,102 @@ function StepsPhases({
   phases: StepPhase[];
   dark?: boolean | undefined;
 }) {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [reached, setReached] = useState(0);
+  const [fill, setFill] = useState(0);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const nodes = Array.from(list.querySelectorAll<HTMLElement>("[data-node]"));
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const update = () => {
+      const box = list.getBoundingClientRect();
+      if (box.width === 0) return; // блок скрыт (телефон)
+      const vh = window.innerHeight;
+      // сигнал стартует, когда блок поднялся до 80% экрана, и доходит до конца к 35%
+      const p = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.8 - box.top) / (vh * 0.45)));
+      const centers = nodes.map((n) => {
+        const r = n.getBoundingClientRect();
+        return r.left + r.width / 2 - box.left;
+      });
+      const first = centers[0] ?? 0;
+      const span = (centers[centers.length - 1] ?? 0) - first;
+      const px = p * span;
+      setFill(px);
+      setReached(p === 0 ? 0 : centers.filter((c) => c - first <= px + 1).length);
+    };
+
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const edge = `${50 / phases.length}%`;
   return (
     <ol
+      ref={listRef}
       className="relative hidden gap-6 lg:grid"
       style={{ gridTemplateColumns: `repeat(${phases.length}, minmax(0, 1fr))` }}
     >
       <span
         aria-hidden
-        className="absolute top-[26px] h-1 rounded-full bg-gradient-to-r from-[#00a9c2] via-[#5fe3f5] to-[#00a9c2] opacity-60"
-        style={{ left: `${50 / phases.length}%`, right: `${50 / phases.length}%` }}
+        className={`absolute top-[26px] h-1 rounded-full ${dark ? "bg-ink-line" : "bg-border"}`}
+        style={{ left: edge, right: edge }}
       />
-      {phases.map((p, k) => (
-        <li key={p.title} className="relative flex flex-col">
-          <div className="flex justify-center">
-            <span className="relative z-[1] flex h-14 w-14 items-center justify-center rounded-2xl bg-primary font-display text-2xl font-bold text-white shadow-[0_0_18px_rgb(0_169_194/.5)]">
-              {k + 1}
-            </span>
-          </div>
-          <div
-            className={`mt-5 flex-1 rounded-2xl border p-5 ${dark ? "border-ink-line bg-ink-raised text-ink-foreground" : "bg-card text-card-foreground shadow-card"}`}
-          >
-            <p className="font-semibold">{p.title}</p>
-            <ul className="mt-3 space-y-2">
-              {items.slice(p.from, p.to + 1).map((s) => (
-                <li
-                  key={s}
-                  className={`flex gap-2 text-sm ${dark ? "text-ink-muted" : "text-muted-foreground"}`}
-                >
-                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </li>
-      ))}
+      <span
+        aria-hidden
+        className="absolute top-[26px] h-1 rounded-full bg-gradient-to-r from-[#00a9c2] to-[#5fe3f5] shadow-[0_0_12px_#5fe3f5] transition-[width] duration-300 ease-out"
+        style={{ left: edge, width: fill }}
+      />
+      {phases.map((p, k) => {
+        const on = k < reached;
+        return (
+          <li key={p.title} className="relative flex flex-col">
+            <div className="flex justify-center">
+              <span
+                data-node
+                className={`relative z-[1] flex h-14 w-14 items-center justify-center rounded-2xl border-2 font-display text-2xl font-bold transition-[color,background-color,border-color,box-shadow] duration-300 ${
+                  on
+                    ? "border-[#00a9c2] bg-[#00a9c2] text-white shadow-[0_0_18px_rgb(0_169_194/.55)]"
+                    : dark
+                      ? "border-ink-line bg-ink text-ink-muted"
+                      : "border-border bg-background text-muted-foreground"
+                }`}
+              >
+                {k + 1}
+              </span>
+            </div>
+            <div
+              className={`mt-5 flex-1 rounded-2xl border p-5 ${dark ? "border-ink-line bg-ink-raised text-ink-foreground" : "bg-card text-card-foreground shadow-card"}`}
+            >
+              <p className="font-semibold">{p.title}</p>
+              <ul className="mt-3 space-y-2">
+                {items.slice(p.from, p.to + 1).map((s) => (
+                  <li
+                    key={s}
+                    className={`flex gap-2 text-sm ${dark ? "text-ink-muted" : "text-muted-foreground"}`}
+                  >
+                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }
