@@ -1,7 +1,7 @@
 import { useSite } from "@/lib/use-site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { pics } from "@/lib/images";
-import { businessObjects, steps } from "@/lib/site";
+import { businessObjects, stepPhases, steps } from "@/lib/site";
 import { PageHero, Section, Steps, seo, ContactNotice } from "@/components/site/blocks";
 
 export const Route = createFileRoute("/business")({
@@ -85,7 +85,7 @@ function Page() {
       </Section>
 
       <Section eyebrow="Процесс" title="Комплексный подход">
-        <Steps items={steps} />
+        <Steps items={steps} phases={stepPhases} />
       </Section>
 
       <Section id="contacts" eyebrow="Контакты" title="Связаться с нами">

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { pics } from "@/lib/images";
-import { residentialObjects, steps } from "@/lib/site";
+import { residentialObjects, stepPhases, steps } from "@/lib/site";
 import { PageHero, Section, Steps, seo, ContactNotice } from "@/components/site/blocks";
 
 export const Route = createFileRoute("/residential")({
@@ -46,7 +46,7 @@ function Page() {
       </Section>
 
       <Section eyebrow="Процесс" title="Как мы работаем" dark>
-        <Steps items={steps} dark />
+        <Steps items={steps} phases={stepPhases} dark />
       </Section>
 
       <Section id="contacts" eyebrow="Контакты" title="Связаться с нами">

@@ -134,7 +134,7 @@ export function Steps({
         <StepsSignal items={items} dark={dark} />
       </div>
       {phases ? (
-        <StepsPhases items={items} phases={phases} />
+        <StepsPhases items={items} phases={phases} dark={dark} />
       ) : (
         <StepsGrid items={items} dark={dark} />
       )}
@@ -143,7 +143,15 @@ export function Steps({
 }
 
 /** ПК: фазы-колонки с номером на общей линии */
-function StepsPhases({ items, phases }: { items: string[]; phases: StepPhase[] }) {
+function StepsPhases({
+  items,
+  phases,
+  dark,
+}: {
+  items: string[];
+  phases: StepPhase[];
+  dark?: boolean | undefined;
+}) {
   return (
     <ol
       className="relative hidden gap-6 lg:grid"
@@ -161,11 +169,16 @@ function StepsPhases({ items, phases }: { items: string[]; phases: StepPhase[] }
               {k + 1}
             </span>
           </div>
-          <div className="mt-5 flex-1 rounded-2xl border bg-card p-5 text-card-foreground shadow-card">
+          <div
+            className={`mt-5 flex-1 rounded-2xl border p-5 ${dark ? "border-ink-line bg-ink-raised text-ink-foreground" : "bg-card text-card-foreground shadow-card"}`}
+          >
             <p className="font-semibold">{p.title}</p>
             <ul className="mt-3 space-y-2">
               {items.slice(p.from, p.to + 1).map((s) => (
-                <li key={s} className="flex gap-2 text-sm text-muted-foreground">
+                <li
+                  key={s}
+                  className={`flex gap-2 text-sm ${dark ? "text-ink-muted" : "text-muted-foreground"}`}
+                >
                   <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                   {s}
                 </li>
