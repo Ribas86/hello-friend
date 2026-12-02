@@ -13,22 +13,14 @@ for s in $SLUGS; do
   printf "%s: " "$s"
   curl -s -o /dev/null -w "%{http_code}\n" "http://localhost/${PAGE_PREFIX:-articles}/$s"
 done
-# CHECK_PATHS — произвольные адреса для проверки, CHECK_TEXT — текст, который должен быть на странице
+# CHECK_PATHS — адреса для проверки, CHECK_TEXT — текст, который должен быть на странице.
+# Запрос идёт прямо в контейнер сайта: Caddy отвечает только на адрес сервера, а не на localhost.
 for p in ${CHECK_PATHS:-}; do
-  body=$(curl -s -w "\n%{http_code}" "http://localhost$p")
-  printf "%s: %s" "$p" "$(tail -n1 <<<"$body")"
-  [ -n "${CHECK_TEXT:-}" ] && printf ", «%s» найдено: %s" "$CHECK_TEXT" "$(grep -c "$CHECK_TEXT" <<<"$body" || true)"
-  echo
+  docker compose exec -T -e P="$p" -e T="${CHECK_TEXT:-}" site node -e '
+    fetch("http://localhost:3000" + process.env.P).then(async (r) => {
+      const t = await r.text();
+      const n = process.env.T ? t.split(process.env.T).length - 1 : "-";
+      console.log(process.env.P + ": " + r.status + ", размер " + t.length + ", «" + process.env.T + "» найдено: " + n);
+    })' </dev/null || true
 done
-# ошибки сайта при обращении к CMS за последние минуты (только чтение журнала)
-if [ -n "${CHECK_PATHS:-}" ]; then
-  docker compose logs --since 3m site </dev/null 2>&1 | grep -a "CMS" | tail -n 5 || true
-  page=$(curl -s "http://localhost${CHECK_PATHS%% *}")
-  echo "размер страницы: ${#page}; заглушка «цены не внесены»: $(grep -ac "ещё не внесены" <<<"$page" || true)"
-  grep -ao "<title>[^<]*</title>\|<h1[^>]*>[^<]*\|Выберите[^<]*\|Расчёт предварительный[^<]\{0,40\}" <<<"$page" | head -n 6 || true
-  # что видит сайт своим токеном чтения (токен не выводится)
-  for c in calc_scenarios calc_questions calc_rules calc_price_items calc_settings; do
-    docker compose exec -T site node -e "fetch(process.env.DIRECTUS_URL+'/items/$c?limit=2&fields=id',{headers:{authorization:'Bearer '+process.env.DIRECTUS_TOKEN}}).then(async r=>console.log('$c', r.status, (await r.text()).slice(0,120)))" </dev/null || true
-  done
-fi
 rm -rf /tmp/cms-content
