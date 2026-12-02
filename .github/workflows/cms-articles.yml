@@ -1,6 +1,6 @@
 name: CMS articles (test)
 # Публикация статей и услуг в CMS на ТЕСТОВОМ сервере. Запускается пушем в ветку cms-articles.
-# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs или services-publish.mjs) ниже.
+# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs, services-publish.mjs или services-prices.mjs) ниже.
 on:
   push:
     branches: [cms-articles]
@@ -32,7 +32,7 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: services-2026-12.json
-          SCRIPT: services-publish.mjs
+          CONTENT_FILE: service-prices-2026-12.json
+          SCRIPT: services-prices.mjs
           PAGE_PREFIX: services
-          SLUGS: ohrannaya-signalizaciya turnikety videodomofony vols-sks
+          SLUGS: ustanovka-kamer kabelnye-trassy montazh registratory puskonaladka shlagbaumy skud-montazh skud-nastrojka demontazh-perenos
