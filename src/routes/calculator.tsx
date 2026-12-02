@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Info } from "lucide-react";
 import { PageHero, Section, seo, ContactNotice } from "@/components/site/blocks";
 import { calculateEstimate, getCalculator } from "@/lib/calc.functions";
@@ -52,6 +52,24 @@ function Page() {
   };
   const canNext = q ? !q.required || answered(q) : false;
 
+  // При смене шага экран подстраивается к началу калькулятора, если он ушёл из виду
+  const boxRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const el = boxRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top < 60 || top > window.innerHeight * 0.4)
+      el.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+  }, [step, scenarioId, result]);
+
   const finish = async () => {
     if (!scenario) return;
     setBusy(true);
@@ -68,9 +86,10 @@ function Page() {
         eyebrow="Калькулятор"
         title="Калькулятор стоимости систем безопасности"
         lead="Ответьте на несколько вопросов об объекте. Расчёт предварительный: регистрация и отправка данных не нужны."
+        compact
       />
-      <Section>
-        <div className="mx-auto max-w-3xl">
+      <section className="mx-auto max-w-7xl px-5 py-6 lg:px-8 lg:py-12">
+        <div ref={boxRef} className="mx-auto max-w-4xl scroll-mt-24">
           {!ready ? (
             <div className="flex gap-3 rounded-xl border bg-card p-6 text-sm shadow-card">
               <Info className="h-5 w-5 shrink-0 text-primary" />
@@ -102,17 +121,17 @@ function Page() {
             </div>
           ) : !scenario ? (
             <div>
-              <h2 className="font-sans text-xl font-semibold">Что нужно рассчитать?</h2>
-              <div className="mt-5 grid gap-3">
+              <h2 className="font-sans text-lg font-semibold lg:text-xl">Что нужно рассчитать?</h2>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:mt-5 lg:grid-cols-3 lg:gap-3">
                 {scenarios.map((s) => (
                   <button
                     key={s.id}
                     onClick={() => setScenarioId(s.id)}
-                    className="rounded-xl border bg-card p-5 text-left shadow-card transition hover:border-primary"
+                    className="rounded-xl border bg-card px-4 py-3 text-left shadow-card transition hover:border-primary lg:p-5"
                   >
                     <span className="font-semibold">{s.title}</span>
                     {s.description && (
-                      <span className="mt-1 block text-sm text-muted-foreground">
+                      <span className="mt-0.5 hidden text-[13px] sm:block leading-snug text-muted-foreground lg:mt-1 lg:text-sm">
                         {s.description}
                       </span>
                     )}
@@ -122,7 +141,7 @@ function Page() {
             </div>
           ) : q ? (
             <div>
-              <div className="mb-6">
+              <div className="mb-4 lg:mb-6">
                 <p className="text-sm text-muted-foreground">
                   Шаг {step + 1} из {questions.length}
                 </p>
@@ -133,10 +152,10 @@ function Page() {
                   />
                 </div>
               </div>
-              <h2 className="font-sans text-xl font-semibold">{q.text}</h2>
-              <div className="mt-5 grid gap-3">
+              <h2 className="font-sans text-lg font-semibold lg:text-xl">{q.text}</h2>
+              <div className="mt-4 grid gap-2 lg:mt-5 lg:grid-cols-2 lg:gap-3">
                 {q.kind === "number" && (
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 lg:col-span-2">
                     <input
                       className="field max-w-48"
                       inputMode="numeric"
@@ -184,7 +203,8 @@ function Page() {
                     );
                   })}
               </div>
-              <div className="mt-8 flex gap-3">
+              {/* телефон: кнопки закреплены внизу экрана, пока виден калькулятор */}
+              <div className="sticky bottom-0 z-30 -mx-5 mt-5 flex gap-3 border-t bg-background/95 px-5 py-3 backdrop-blur lg:static lg:mx-0 lg:mt-8 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
                 <button
                   className="btn btn-outline"
                   disabled={step === 0 && scenarios.length <= 1}
@@ -205,7 +225,7 @@ function Page() {
             <p>В этом расчёте пока нет вопросов.</p>
           )}
         </div>
-      </Section>
+      </section>
       <Section id="contacts" eyebrow="Контакты" title="Связаться с нами">
         <div className="max-w-3xl">
           <ContactNotice withCalculator={false} />
@@ -228,7 +248,7 @@ function Choice({
     <button
       type="button"
       onClick={onClick}
-      className={`flex items-center justify-between rounded-xl border px-5 py-4 text-left transition ${on ? "border-primary bg-primary/10" : "bg-card hover:border-primary"}`}
+      className={`flex items-center justify-between rounded-xl border px-4 py-3 text-left transition lg:px-5 lg:py-4 ${on ? "border-primary bg-primary/10" : "bg-card hover:border-primary"}`}
     >
       {children}
       {on && <Check className="h-5 w-5 text-primary" />}

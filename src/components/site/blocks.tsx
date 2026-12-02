@@ -14,6 +14,7 @@ export function PageHero({
   image,
   crumbs,
   children,
+  compact,
 }: {
   eyebrow?: string;
   title: string;
@@ -21,6 +22,8 @@ export function PageHero({
   image?: Pic;
   crumbs?: Crumb[];
   children?: ReactNode;
+  /** Низкая шапка: страница-инструмент, содержимое должно быть видно сразу */
+  compact?: boolean;
 }) {
   return (
     <section className="surface-ink relative overflow-hidden">
@@ -35,12 +38,24 @@ export function PageHero({
       <div
         className={image ? "hero-fade absolute inset-0" : "grid-lines absolute inset-0 opacity-25"}
       />
-      <div className="relative mx-auto max-w-7xl px-5 pt-6 pb-12 lg:px-8 lg:pt-12 lg:pb-20">
+      <div
+        className={`relative mx-auto max-w-7xl px-5 lg:px-8 ${compact ? "pt-5 pb-6 lg:pt-8 lg:pb-10" : "pt-6 pb-12 lg:pt-12 lg:pb-20"}`}
+      >
         <div className="max-w-3xl animate-rise">
           {crumbs && <Breadcrumbs items={crumbs} />}
-          {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
-          <h1 className="text-3xl leading-tight sm:text-5xl">{title}</h1>
-          {lead && <p className="mt-5 max-w-2xl text-lg text-ink-muted">{lead}</p>}
+          {eyebrow && <p className={`eyebrow ${compact ? "mb-2 lg:mb-3" : "mb-4"}`}>{eyebrow}</p>}
+          <h1
+            className={`leading-tight ${compact ? "text-2xl sm:text-4xl" : "text-3xl sm:text-5xl"}`}
+          >
+            {title}
+          </h1>
+          {lead && (
+            <p
+              className={`max-w-2xl text-ink-muted ${compact ? "mt-2 text-sm sm:text-base lg:mt-4" : "mt-5 text-lg"}`}
+            >
+              {lead}
+            </p>
+          )}
           {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
         </div>
       </div>
