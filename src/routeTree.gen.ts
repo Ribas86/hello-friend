@@ -17,6 +17,7 @@ import { Route as ContactsRouteImport } from './routes/contacts'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as ObjectsRouteImport } from './routes/objects'
+import { Route as PricesRouteImport } from './routes/prices'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PrivateRouteImport } from './routes/private'
 import { Route as ResidentialRouteImport } from './routes/residential'
@@ -69,6 +70,11 @@ const MaintenanceRoute = MaintenanceRouteImport.update({
 const ObjectsRoute = ObjectsRouteImport.update({
   id: '/objects',
   path: '/objects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricesRoute = PricesRouteImport.update({
+  id: '/prices',
+  path: '/prices',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof HomeRoute
   '/maintenance': typeof MaintenanceRoute
   '/objects': typeof ObjectsRoute
+  '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
   '/private': typeof PrivateRoute
   '/residential': typeof ResidentialRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/home': typeof HomeRoute
   '/maintenance': typeof MaintenanceRoute
   '/objects': typeof ObjectsRoute
+  '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
   '/private': typeof PrivateRoute
   '/residential': typeof ResidentialRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/home': typeof HomeRoute
   '/maintenance': typeof MaintenanceRoute
   '/objects': typeof ObjectsRoute
+  '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
   '/private': typeof PrivateRoute
   '/residential': typeof ResidentialRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/maintenance'
     | '/objects'
+    | '/prices'
     | '/privacy'
     | '/private'
     | '/residential'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/maintenance'
     | '/objects'
+    | '/prices'
     | '/privacy'
     | '/private'
     | '/residential'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/maintenance'
     | '/objects'
+    | '/prices'
     | '/privacy'
     | '/private'
     | '/residential'
@@ -288,6 +300,7 @@ export interface RootRouteChildren {
   HomeRoute: typeof HomeRoute
   MaintenanceRoute: typeof MaintenanceRoute
   ObjectsRoute: typeof ObjectsRoute
+  PricesRoute: typeof PricesRoute
   PrivacyRoute: typeof PrivacyRoute
   PrivateRoute: typeof PrivateRoute
   ResidentialRoute: typeof ResidentialRoute
@@ -359,6 +372,13 @@ declare module '@tanstack/react-router' {
       path: '/objects'
       fullPath: '/objects'
       preLoaderRoute: typeof ObjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prices': {
+      id: '/prices'
+      path: '/prices'
+      fullPath: '/prices'
+      preLoaderRoute: typeof PricesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -464,6 +484,7 @@ const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRoute,
   MaintenanceRoute: MaintenanceRoute,
   ObjectsRoute: ObjectsRoute,
+  PricesRoute: PricesRoute,
   PrivacyRoute: PrivacyRoute,
   PrivateRoute: PrivateRoute,
   ResidentialRoute: ResidentialRoute,

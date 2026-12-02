@@ -34,6 +34,7 @@ export const nav = [
   { to: "/private", label: "Для частных клиентов", short: "Частным клиентам" },
   { to: "/maintenance", label: "Обслуживание", short: "Обслуживание" },
   { to: "/services", label: "Услуги", short: "Услуги" },
+  { to: "/prices", label: "Цены", short: "Цены" },
   { to: "/about", label: "О компании", short: "О компании" },
   { to: "/contacts", label: "Контакты", short: "Контакты" },
 ] as const;

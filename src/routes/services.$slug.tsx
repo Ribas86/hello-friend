@@ -5,6 +5,8 @@ import { Check } from "lucide-react";
 import { getSiteContent } from "@/lib/cms.functions";
 import { getArticles } from "@/lib/articles.functions";
 import { MAINTENANCE_DIRECTION } from "@/lib/site";
+import { partitionWorks, PRICE_NOTE } from "@/lib/prices";
+import { PriceTable } from "@/components/site/PriceTable";
 import {
   PageHero,
   Section,
@@ -44,6 +46,7 @@ export const Route = createFileRoute("/services/$slug")({
 function Page() {
   const { service: s, direction, topic, articles } = Route.useLoaderData();
   const { services, company, baseUrl } = useSite();
+  const { priced, plain } = partitionWorks(s.works);
   const ld = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -87,25 +90,46 @@ function Page() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
         />
-        <div className={s.audience ? "grid items-start gap-8 lg:grid-cols-2" : "grid gap-8"}>
+        <div
+          className={
+            s.audience && plain.length ? "grid items-start gap-8 lg:grid-cols-2" : "grid gap-8"
+          }
+        >
           {s.audience && (
             <div className="rounded-xl border bg-card p-7 shadow-card">
               <h2 className="text-xl">Кому подходит</h2>
               <p className="mt-3 text-muted-foreground">{s.audience}</p>
             </div>
           )}
-          <div className="rounded-xl border bg-card p-7 shadow-card">
-            <h2 className="text-xl">Возможный состав работ</h2>
-            <ul className="mt-3 space-y-2">
-              {s.works.map((w) => (
-                <li key={w} className="flex gap-2">
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                  {w}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {plain.length > 0 && (
+            <div className="rounded-xl border bg-card p-7 shadow-card">
+              <h2 className="text-xl">Возможный состав работ</h2>
+              <ul className="mt-3 space-y-2">
+                {plain.map((w) => (
+                  <li key={w} className="flex gap-2">
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-primary" />
+                    {w}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
+        {priced.length > 0 && (
+          <div id="prices" className="mt-8 scroll-mt-24 rounded-xl border bg-card p-7 shadow-card">
+            <h2 className="text-xl">Цены на работы</h2>
+            <PriceTable rows={priced} className="mt-3" />
+            <p className="mt-4 text-sm text-muted-foreground">{PRICE_NOTE}</p>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+              <Link to="/prices" className="text-primary hover:underline">
+                Все цены на работы →
+              </Link>
+              <Link to="/calculator" className="text-primary hover:underline">
+                Рассчитать стоимость →
+              </Link>
+            </div>
+          </div>
+        )}
       </Section>
       {s.steps.length > 0 && (
         <Section eyebrow="Этапы" title="Как выполняется работа">
