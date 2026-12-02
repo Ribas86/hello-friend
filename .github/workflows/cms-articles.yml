@@ -1,5 +1,6 @@
 name: CMS articles (test)
-# Публикация статей в CMS на ТЕСТОВОМ сервере. Запускается пушем в ветку cms-articles.
+# Публикация статей и услуг в CMS на ТЕСТОВОМ сервере. Запускается пушем в ветку cms-articles.
+# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs или services-publish.mjs) ниже.
 on:
   push:
     branches: [cms-articles]
@@ -21,15 +22,17 @@ jobs:
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-      - name: Записать статьи
+      - name: Записать контент
         run: |
           ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" 'rm -rf /tmp/cms-content && mkdir -p /tmp/cms-content'
           scp -i ~/.ssh/id_deploy -r cms/content/. "$DEPLOY_USER@$DEPLOY_HOST:/tmp/cms-content/"
-          scp -i ~/.ssh/id_deploy cms/scripts/articles-publish.mjs "$DEPLOY_USER@$DEPLOY_HOST:/tmp/cms-content/"
+          scp -i ~/.ssh/id_deploy "cms/scripts/$SCRIPT" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/cms-content/"
           scp -i ~/.ssh/id_deploy cms/scripts/articles-remote.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/cms-content/"
-          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "CONTENT_FILE='$CONTENT_FILE' SLUGS='$SLUGS' bash /tmp/cms-content/articles-remote.sh"
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" "CONTENT_FILE='$CONTENT_FILE' SLUGS='$SLUGS' SCRIPT='$SCRIPT' PAGE_PREFIX='$PAGE_PREFIX' bash /tmp/cms-content/articles-remote.sh"
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: articles-2026-11-28-skud.json
-          SLUGS: skud-dlya-biznes-centra
+          CONTENT_FILE: services-2026-12.json
+          SCRIPT: services-publish.mjs
+          PAGE_PREFIX: services
+          SLUGS: ohrannaya-signalizaciya turnikety videodomofony vols-sks
