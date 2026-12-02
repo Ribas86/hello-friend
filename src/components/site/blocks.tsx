@@ -148,11 +148,13 @@ export function Steps({
       <div className="lg:hidden">
         <StepsSignal items={items} dark={dark} />
       </div>
-      {phases ? (
-        <StepsPhases items={items} phases={phases} dark={dark} />
-      ) : (
-        <StepsGrid items={items} dark={dark} />
-      )}
+      {/* ПК: фазы-колонки; без группировки каждый этап — своя колонка */}
+      <StepsPhases
+        items={items}
+        phases={phases ?? items.map((title, i) => ({ title, from: i, to: i }))}
+        simple={!phases}
+        dark={dark}
+      />
     </>
   );
 }
@@ -164,10 +166,13 @@ export function Steps({
 function StepsPhases({
   items,
   phases,
+  simple,
   dark,
 }: {
   items: string[];
   phases: StepPhase[];
+  /** Каждый этап — отдельная колонка: в карточке только его название */
+  simple?: boolean;
   dark?: boolean | undefined;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
@@ -250,18 +255,20 @@ function StepsPhases({
             <div
               className={`mt-5 flex-1 rounded-2xl border p-5 ${dark ? "border-ink-line bg-ink-raised text-ink-foreground" : "bg-card text-card-foreground shadow-card"}`}
             >
-              <p className="font-semibold">{p.title}</p>
-              <ul className="mt-3 space-y-2">
-                {items.slice(p.from, p.to + 1).map((s) => (
-                  <li
-                    key={s}
-                    className={`flex gap-2 text-sm ${dark ? "text-ink-muted" : "text-muted-foreground"}`}
-                  >
-                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                    {s}
-                  </li>
-                ))}
-              </ul>
+              <p className={simple ? "font-medium" : "font-semibold"}>{p.title}</p>
+              {!simple && (
+                <ul className="mt-3 space-y-2">
+                  {items.slice(p.from, p.to + 1).map((s) => (
+                    <li
+                      key={s}
+                      className={`flex gap-2 text-sm ${dark ? "text-ink-muted" : "text-muted-foreground"}`}
+                    >
+                      <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </li>
         );
