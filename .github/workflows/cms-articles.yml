@@ -32,7 +32,7 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: service-prices-2026-12.json
-          SCRIPT: services-prices.mjs
+          CONTENT_FILE: services-2026-12.json
+          SCRIPT: services-publish.mjs
           PAGE_PREFIX: services
-          SLUGS: ustanovka-kamer kabelnye-trassy montazh registratory puskonaladka shlagbaumy skud-montazh skud-nastrojka demontazh-perenos
+          SLUGS: ohrannaya-signalizaciya turnikety videodomofony vols-sks
