@@ -23,7 +23,9 @@ done
 # ошибки сайта при обращении к CMS за последние минуты (только чтение журнала)
 if [ -n "${CHECK_PATHS:-}" ]; then
   docker compose logs --since 3m site </dev/null 2>&1 | grep -a "CMS" | tail -n 5 || true
-  curl -s "http://localhost${CHECK_PATHS%% *}" | grep -ac "ещё не внесены" | sed 's/^/заглушка «цены не внесены»: /' || true
+  page=$(curl -s "http://localhost${CHECK_PATHS%% *}")
+  echo "размер страницы: ${#page}; заглушка «цены не внесены»: $(grep -ac "ещё не внесены" <<<"$page" || true)"
+  grep -ao "<title>[^<]*</title>\|<h1[^>]*>[^<]*\|Выберите[^<]*\|Расчёт предварительный[^<]\{0,40\}" <<<"$page" | head -n 6 || true
   # что видит сайт своим токеном чтения (токен не выводится)
   for c in calc_scenarios calc_questions calc_rules calc_price_items calc_settings; do
     docker compose exec -T site node -e "fetch(process.env.DIRECTUS_URL+'/items/$c?limit=2&fields=id',{headers:{authorization:'Bearer '+process.env.DIRECTUS_TOKEN}}).then(async r=>console.log('$c', r.status, (await r.text()).slice(0,120)))" </dev/null || true
