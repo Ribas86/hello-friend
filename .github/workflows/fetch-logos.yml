@@ -31,4 +31,4 @@ jobs:
           done
           find . -type f -size 0 -delete; ls -laR
       - name: В журнал
-        run: cd logos && tar -czf - . | base64 -w0 | sed 's/^/LOGOSB64:/'; echo
+        run: cd logos && tar -czf - elmagroup.ru/l1.png elmagroup.ru/l3.png elmagroup.ru/l4.png h2ru.online | base64 -w 20000 | sed 's/^/LOGOSB64:/'
