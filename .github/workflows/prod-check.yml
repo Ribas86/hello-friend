@@ -18,12 +18,18 @@ jobs:
             curl -sS -o /dev/null -m 20 -w "https: %{http_code} -> %{redirect_url}\n" "https://$h/" || true
           done
           curl -sS -m 20 https://kveliti.ru/robots.txt || true
+          echo "== цепочка сертификата"
+          echo | openssl s_client -connect kveliti.ru:443 -servername kveliti.ru -showcerts 2>/dev/null | grep -E "^ *[0-9] s:|^ *i:|Verify return"
+          echo "== DNS у разных резолверов"
+          for r in 8.8.8.8 1.1.1.1 77.88.8.8; do echo "$r: $(dig +short @$r kveliti.ru A | tr '\n' ' ')"; done
+          echo "== NS и TTL"; dig +noall +answer kveliti.ru NS; dig +noall +answer @ns1.reg.ru kveliti.ru A
       - name: На сервере
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/quality && docker compose ps --format "{{.Service}} {{.State}}" &&
+            echo "== TLS ошибки за 30 минут"; docker compose logs --since 30m caddy 2>&1 | grep -aiE "handshake|tls" | tail -n 8;
             docker compose logs --since 2h caddy 2>&1 | grep -aoE "\"msg\":\"(certificate obtained successfully|could not get certificate from issuer|obtaining certificate)[^\"]*\"[^}]{0,120}" | tail -n 12'
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
