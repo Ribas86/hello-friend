@@ -32,9 +32,9 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: private-2026-12.json
-          SCRIPT: private-publish.mjs
+          CONTENT_FILE: articles-2026-12-06.json
+          SCRIPT: articles-publish.mjs
           PAGE_PREFIX: ""
           SLUGS: ""
-          CHECK_PATHS: /private /private/kvartira /private/dom /private/dacha /private/garazh
-          CHECK_TEXT: Стоимость работ
+          CHECK_PATHS: /articles/kompleksnaya-sistema-bezopasnosti-sklada /articles/obsledovanie-obekta-pered-smetoy /articles/perenos-videonablyudeniya-pri-pereezde /articles
+          CHECK_TEXT: <figure>
