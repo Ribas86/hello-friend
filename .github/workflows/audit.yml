@@ -1,0 +1,38 @@
+name: Site audit
+# Только чтение: обход рабочего (kveliti.ru) и тестового сайта, отчёт — артефактом запуска.
+on:
+  push:
+    branches: [site-audit]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Рабочий сайт
+        run: node infra/audit/crawl.mjs https://kveliti.ru prod.json
+      - name: Тестовый сайт
+        run: node infra/audit/crawl.mjs http://83.166.245.147 test.json || echo '{}' > test.json
+      - name: Внешние проверки
+        run: |
+          {
+          echo "== www"; curl -sI https://www.kveliti.ru/services | grep -iE "^(HTTP|location)"
+          echo "== http"; curl -sI http://kveliti.ru/ | grep -iE "^(HTTP|location)"
+          echo "== admin"; curl -sI https://admin.kveliti.ru/ | grep -iE "^HTTP"
+          echo "== tls"; echo | openssl s_client -connect kveliti.ru:443 -servername kveliti.ru 2>/dev/null | openssl x509 -noout -issuer -enddate
+          echo "== headers"; curl -sI https://kveliti.ru/ | grep -iE "^(strict|x-content|referrer|content-encoding|cache-control|server)"
+          echo "== timing"; for p in / /services /prices /private/dom /articles; do curl -s -o /dev/null -w "$p ttfb=%{time_starttransfer}s total=%{time_total}s size=%{size_download}\n" https://kveliti.ru$p; done
+          echo "== assets"; curl -s https://kveliti.ru/ | grep -oE '/assets/[^"]+\.(js|css)' | sort -u | head -40 | while read a; do curl -s -o /dev/null -H 'accept-encoding: br,gzip' -w "$a %{size_download}\n" https://kveliti.ru$a; done
+          echo "== dns"; for t in A AAAA MX TXT; do echo "$t: $(dig +short kveliti.ru $t | tr '\n' ' ')"; done
+          } > external.txt 2>&1; cat external.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit
+          path: |
+            prod.json
+            test.json
+            external.txt
