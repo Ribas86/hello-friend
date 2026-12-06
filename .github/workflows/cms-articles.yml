@@ -37,4 +37,4 @@ jobs:
           PAGE_PREFIX: ""
           SLUGS: ""
           CHECK_PATHS: /private /private/kvartira /private/dom /private/dacha /private/garazh
-          CHECK_TEXT: Вариант 1
+          CHECK_TEXT: Стоимость работ

@@ -1,6 +1,6 @@
 /** Строка работ с ценой: «Название — от 4 050 ₽ за метр» → { name, price }. Без цены — null. */
 export function splitPrice(work: string): { name: string; price: string } | null {
-  const m = /^(.+?)\s+—\s+((?:от\s+)?\d[\d\s ]*\s*₽.*)$/u.exec(work.trim());
+  const m = /^(.+?)\s+—\s+((?:от\s+)?\d[\d\s\u00a0]*\s*₽.*)$/u.exec(work.trim());
   return m?.[1] && m[2] ? { name: m[1], price: m[2] } : null;
 }
 
