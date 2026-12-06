@@ -3,11 +3,8 @@ import { useSite } from "@/lib/use-site";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { segmentArt } from "@/components/site/segment-art";
-import { getProjects } from "@/lib/projects.functions";
 import { getArticles } from "@/lib/articles.functions";
 import { ArticlesNewspaper } from "@/components/site/ArticlesNewspaper";
-import { ProjectCard } from "@/components/site/ProjectCard";
-import { ProjectsSwipe } from "@/components/site/ProjectsSwipe";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -41,8 +38,8 @@ import {
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [projects, { articles }] = await Promise.all([getProjects(), getArticles()]);
-    return { projects, articles: articles.slice(0, 3) };
+    const { articles } = await getArticles();
+    return { articles: articles.slice(0, 3) };
   },
   head: () => ({
     ...seo(
@@ -56,7 +53,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { services, faq, directions } = useSite();
-  const { projects, articles } = Route.useLoaderData();
+  const { articles } = Route.useLoaderData();
   return (
     <>
       <section className="surface-ink relative overflow-hidden">
@@ -193,22 +190,6 @@ function Index() {
           </Link>
         </div>
       </Section>
-
-      {projects.length > 0 && (
-        <Section eyebrow="Портфолио" title="Наши объекты">
-          <div className="sm:hidden">
-            <ProjectsSwipe items={projects.slice(0, 6)} />
-          </div>
-          <div className="hidden gap-6 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-            {projects.slice(0, 6).map((p) => (
-              <ProjectCard key={p.slug} p={p} />
-            ))}
-          </div>
-          <Link to="/projects" className="btn btn-outline mt-8">
-            Все объекты
-          </Link>
-        </Section>
-      )}
 
       <Section eyebrow="Клиенты" title="Нам доверяют">
         <Clients />
