@@ -2,7 +2,7 @@
  * Блок «Нам доверяют»: постоянные клиенты. Логотипы — в public/clients/.
  * Клиент без файла логотипа показывается названием.
  */
-type Client = { name: string; note: string; logo?: string; mark?: string; url?: string };
+type Client = { name: string; note?: string; logo?: string; mark?: string; url?: string };
 
 export const clients: Client[] = [
   {
@@ -13,7 +13,6 @@ export const clients: Client[] = [
   },
   {
     name: "Олимпийский комитет России",
-    note: "Модернизация СКУД в офисе",
     url: "https://olympic.ru",
   },
   {
@@ -68,7 +67,7 @@ export function Clients() {
               </span>
             )}
           </div>
-          <p className="mt-3 text-xs leading-snug text-muted-foreground">{c.note}</p>
+          {c.note && <p className="mt-3 text-xs leading-snug text-muted-foreground">{c.note}</p>}
         </div>
       ))}
     </div>
