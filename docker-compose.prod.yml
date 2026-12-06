@@ -1,0 +1,6 @@
+# Рабочий сервер с доменом: Caddyfile с перенаправлением www -> основной адрес.
+# Подключается строкой в .env: COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+services:
+  caddy:
+    volumes:
+      - ./infra/Caddyfile.prod:/etc/caddy/Caddyfile:ro
