@@ -1,0 +1,32 @@
+name: Production check
+# Только чтение: состояние рабочего сервера, сертификаты, ответы по домену. Пуш в ветку prod-check или повторный запуск.
+on:
+  push:
+    branches: [prod-check]
+concurrency: deploy-prod
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Снаружи (из GitHub)
+        run: |
+          for h in kveliti.ru www.kveliti.ru admin.kveliti.ru; do
+            echo "== $h: DNS $(getent hosts $h | awk '{print $1}' | head -1)"
+            curl -sS -o /dev/null -m 20 -w "https: %{http_code} -> %{redirect_url}\n" "https://$h/" || true
+          done
+          curl -sS -m 20 https://kveliti.ru/robots.txt || true
+      - name: На сервере
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/quality && docker compose ps --format "{{.Service}} {{.State}}" &&
+            docker compose logs --since 2h caddy 2>&1 | grep -aoE "\"msg\":\"(certificate obtained successfully|could not get certificate from issuer|obtaining certificate)[^\"]*\"[^}]{0,120}" | tail -n 12'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
