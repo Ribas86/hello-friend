@@ -1,3 +1,4 @@
+import { Clients } from "@/components/site/Clients";
 import { useSite } from "@/lib/use-site";
 import { createFileRoute } from "@tanstack/react-router";
 import { advantages } from "@/lib/site";
@@ -37,6 +38,9 @@ function Page() {
             </div>
           ))}
         </div>
+      </Section>
+      <Section eyebrow="Клиенты" title="Постоянные клиенты">
+        <Clients />
       </Section>
       <CtaBand title="Обсудим ваш объект" />
     </>

@@ -1,3 +1,4 @@
+import { Clients } from "@/components/site/Clients";
 import { useSite } from "@/lib/use-site";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
@@ -209,6 +210,9 @@ function Index() {
         </Section>
       )}
 
+      <Section eyebrow="Клиенты" title="Нам доверяют">
+        <Clients />
+      </Section>
       <Section eyebrow="Как мы работаем" title="Этапы работы" compactLg>
         <Steps items={steps} phases={stepPhases} />
       </Section>

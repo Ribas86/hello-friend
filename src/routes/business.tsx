@@ -1,3 +1,4 @@
+import { Clients } from "@/components/site/Clients";
 import { useSite } from "@/lib/use-site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { pics } from "@/lib/images";
@@ -84,6 +85,9 @@ function Page() {
         </div>
       </Section>
 
+      <Section eyebrow="Клиенты" title="С нами работают">
+        <Clients />
+      </Section>
       <Section eyebrow="Процесс" title="Комплексный подход">
         <Steps items={steps} phases={stepPhases} />
       </Section>
