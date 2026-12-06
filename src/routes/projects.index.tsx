@@ -5,11 +5,14 @@ import { ProjectCard } from "@/components/site/ProjectCard";
 
 export const Route = createFileRoute("/projects/")({
   loader: () => getProjects(),
-  head: () =>
-    seo(
+  head: () => {
+    const h = seo(
       "Наши объекты",
       "Выполненные работы ООО «Центр «Квэлити»»: проектирование, монтаж и обслуживание систем безопасности.",
-    ),
+    );
+    // Пока здесь примеры, а не реальные объекты — страница закрыта от поиска
+    return { meta: [...h.meta, { name: "robots", content: "noindex, follow" }] };
+  },
   component: Page,
 });
 

@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadForSitemap } from "@/lib/cms.functions";
 import { getArticles } from "@/lib/articles.functions";
-import { getProjects } from "@/lib/projects.functions";
 import { getPrivateObjects } from "@/lib/private.functions";
 import { baseUrl } from "@/lib/seo.server";
 import { MAINTENANCE_DIRECTION } from "@/lib/site";
@@ -15,7 +14,6 @@ export const Route = createFileRoute("/sitemap.xml")({
         const base = baseUrl();
         const site = await loadForSitemap();
         const { articles } = await getArticles();
-        const projects = await getProjects();
         const privateObjects = await getPrivateObjects();
         const paths = [
           "/",
@@ -35,7 +33,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             .filter((d) => d.slug !== MAINTENANCE_DIRECTION)
             .map((d) => `/directions/${d.slug}`),
           ...site.services.map((s) => `/services/${s.slug}`),
-          ...(projects.length ? ["/projects", ...projects.map((p) => `/projects/${p.slug}`)] : []),
+          // /projects не включаем: пока там примеры, а не реальные объекты
         ];
         // У статей есть дата публикации — отдаём её как lastmod, у остальных страниц даты нет
         const entries: { path: string; lastmod?: string }[] = [

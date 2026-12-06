@@ -20,6 +20,8 @@ export const Route = createFileRoute("/projects/$slug")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
+        // Пока здесь примеры, а не реальные объекты — страницы закрыты от поиска
+        { name: "robots", content: "noindex, follow" },
       ],
     };
   },
