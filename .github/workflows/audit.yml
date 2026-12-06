@@ -29,6 +29,8 @@ jobs:
           echo "== assets"; curl -s https://kveliti.ru/ | grep -oE '/assets/[^"]+\.(js|css)' | sort -u | head -40 | while read a; do curl -s -o /dev/null -H 'accept-encoding: br,gzip' -w "$a %{size_download}\n" https://kveliti.ru$a; done
           echo "== dns"; for t in A AAAA MX TXT; do echo "$t: $(dig +short kveliti.ru $t | tr '\n' ' ')"; done
           } > external.txt 2>&1; cat external.txt
+      - name: Выгрузить в журнал
+        run: tar -czf - prod.json test.json external.txt | base64 -w0 | sed 's/^/AUDITB64:/'; echo
       - uses: actions/upload-artifact@v4
         with:
           name: audit
