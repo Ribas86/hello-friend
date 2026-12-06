@@ -32,9 +32,9 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: articles-2026-12-06.json
-          SCRIPT: articles-publish.mjs
+          CONTENT_FILE: article-dates-2026-12-06.json
+          SCRIPT: articles-dates.mjs
           PAGE_PREFIX: ""
           SLUGS: ""
-          CHECK_PATHS: /articles/kompleksnaya-sistema-bezopasnosti-sklada /articles/obsledovanie-obekta-pered-smetoy /articles/perenos-videonablyudeniya-pri-pereezde /articles
-          CHECK_TEXT: <figure>
+          CHECK_PATHS: /articles
+          CHECK_TEXT: 19 ноября 2026
