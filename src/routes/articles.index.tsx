@@ -16,7 +16,12 @@ export const Route = createFileRoute("/articles/")({
 
 const fmt = (iso: string | null) =>
   iso
-    ? new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
+    ? new Date(iso).toLocaleDateString("ru-RU", {
+        timeZone: "Europe/Moscow",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
     : "";
 
 function Page() {

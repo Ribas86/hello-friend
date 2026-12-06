@@ -25,6 +25,15 @@ export function PageHero({
   /** Низкая шапка: страница-инструмент, содержимое должно быть видно сразу */
   compact?: boolean;
 }) {
+  // ПК: длинный заголовок — шрифт меньше, чтобы шапка оставалась невысокой
+  const len = title.length;
+  const lgTitle = compact
+    ? ""
+    : len > 70
+      ? "lg:text-[2.125rem]"
+      : len > 40
+        ? "lg:text-[2.5rem]"
+        : "";
   return (
     <section className="surface-ink relative overflow-hidden">
       {image && (
@@ -39,19 +48,19 @@ export function PageHero({
         className={image ? "hero-fade absolute inset-0" : "grid-lines absolute inset-0 opacity-25"}
       />
       <div
-        className={`relative mx-auto max-w-7xl px-5 lg:px-8 ${compact ? "pt-5 pb-6 lg:pt-8 lg:pb-10" : "pt-6 pb-12 lg:pt-12 lg:pb-20"}`}
+        className={`relative mx-auto max-w-7xl px-5 lg:px-8 ${compact ? "pt-5 pb-6 lg:pt-8 lg:pb-10" : "pt-6 pb-12 lg:pt-10 lg:pb-14"}`}
       >
-        <div className="max-w-3xl animate-rise">
+        <div className="max-w-3xl animate-rise lg:max-w-4xl">
           {crumbs && <Breadcrumbs items={crumbs} />}
           {eyebrow && <p className={`eyebrow ${compact ? "mb-2 lg:mb-3" : "mb-4"}`}>{eyebrow}</p>}
           <h1
-            className={`leading-tight ${compact ? "text-2xl sm:text-4xl" : "text-3xl sm:text-5xl"}`}
+            className={`leading-tight ${compact ? "text-2xl sm:text-4xl" : "text-3xl sm:text-5xl"} ${lgTitle}`}
           >
             {title}
           </h1>
           {lead && (
             <p
-              className={`max-w-2xl text-ink-muted ${compact ? "mt-2 text-sm sm:text-base lg:mt-4" : "mt-5 text-lg"}`}
+              className={`max-w-2xl text-ink-muted lg:max-w-3xl ${compact ? "mt-2 text-sm sm:text-base lg:mt-4" : "mt-5 text-lg"}`}
             >
               {lead}
             </p>

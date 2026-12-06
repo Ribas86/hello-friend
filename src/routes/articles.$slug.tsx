@@ -54,6 +54,7 @@ function Page() {
   };
   const date = a.publishedAt
     ? new Date(a.publishedAt).toLocaleDateString("ru-RU", {
+        timeZone: "Europe/Moscow",
         day: "numeric",
         month: "long",
         year: "numeric",

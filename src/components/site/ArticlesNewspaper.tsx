@@ -4,9 +4,21 @@ import { clip } from "@/lib/utils";
 import { Section } from "./blocks";
 
 const monthYear = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("ru-RU", { month: "long", year: "numeric" }) : "";
+  iso
+    ? new Date(iso).toLocaleDateString("ru-RU", {
+        timeZone: "Europe/Moscow",
+        month: "long",
+        year: "numeric",
+      })
+    : "";
 const dayMonth = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) : "";
+  iso
+    ? new Date(iso).toLocaleDateString("ru-RU", {
+        timeZone: "Europe/Moscow",
+        day: "numeric",
+        month: "long",
+      })
+    : "";
 
 function AllLink() {
   return (
