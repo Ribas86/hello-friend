@@ -12,6 +12,11 @@ export const clients: Client[] = [
     url: "https://elmagroup.ru",
   },
   {
+    name: "Олимпийский комитет России",
+    note: "Модернизация СКУД в офисе",
+    url: "https://olympic.ru",
+  },
+  {
     name: "Стройдвор «Петровский»",
     note: "Строительный гипермаркет, 45\u00a0000\u00a0м²",
     url: "https://sdpetrovskiy.ru",
@@ -28,7 +33,7 @@ export const clients: Client[] = [
 
 export function Clients() {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 lg:gap-4">
       {clients.map((c) => (
         <div
           key={c.name}
