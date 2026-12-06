@@ -1,16 +1,16 @@
-name: CMS articles (test)
-# Публикация статей и услуг в CMS на ТЕСТОВОМ сервере. Запускается пушем в ветку cms-articles.
-# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs, services-publish.mjs, services-prices.mjs или calc-publish.mjs) ниже.
+name: CMS content (production)
+# Публикация статей, услуг, цен и страниц в CMS на РАБОЧЕМ сервере (kveliti.ru). Запускается пушем в ветку cms-articles.
+# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs, services-publish.mjs, services-prices.mjs, calc-publish.mjs или private-publish.mjs) ниже.
 on:
   push:
     branches: [cms-articles]
-concurrency: deploy-test
+concurrency: deploy-prod
 permissions:
   contents: read
 jobs:
   articles:
     runs-on: ubuntu-latest
-    environment: test
+    environment: production
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -32,9 +32,9 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: service-prices-2026-12.json
-          SCRIPT: services-prices.mjs
+          CONTENT_FILE: private-2026-12.json
+          SCRIPT: private-publish.mjs
           PAGE_PREFIX: ""
           SLUGS: ""
-          CHECK_PATHS: /prices /services/ustanovka-kamer /services/skud-montazh
-          CHECK_TEXT: Цены ниже
+          CHECK_PATHS: /private /private/kvartira /private/dom /private/dacha /private/garazh
+          CHECK_TEXT: Вариант 1
