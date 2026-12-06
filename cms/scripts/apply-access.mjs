@@ -20,6 +20,8 @@ const content = [
   "calc_options",
   "calc_price_items",
   "calc_rules",
+  "private_objects",
+  "private_solutions",
 ];
 // Фильтры в правах (только опубликованное) в бесплатной версии недоступны: Directus требует лицензионный ключ
 // (custom_permission_rules_enabled). Поэтому сайт сам запрашивает только status=published.

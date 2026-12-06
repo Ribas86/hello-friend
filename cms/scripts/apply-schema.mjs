@@ -175,6 +175,67 @@ const collections = {
       },
     ],
   },
+  private_objects: {
+    note: "Частным клиентам: объекты (квартира, дом, дача, гараж) — страницы /private/<slug>",
+    sortField: "sort",
+    fields: [
+      status,
+      sort,
+      slug("Латиницей: попадёт в адрес страницы /private/…"),
+      f("title", "str", { ...required, note: "Заголовок страницы" }),
+      f("card_title", "str", { note: "Название карточки на странице «Частным клиентам»" }),
+      f("short", "text", { note: "Короткое описание для карточки" }),
+      f("intro", "text", { interface: "input-multiline", note: "Вступление под заголовком" }),
+      f("tasks", "json", {
+        interface: "tags",
+        note: "Типичные задачи объекта (по одной)",
+      }),
+      f("faq", "json", {
+        interface: "list",
+        note: "Вопросы и ответы",
+        options: {
+          template: "{{ question }}",
+          fields: [
+            {
+              field: "question",
+              type: "string",
+              name: "Вопрос",
+              meta: { interface: "input", width: "full" },
+            },
+            {
+              field: "answer",
+              type: "text",
+              name: "Ответ",
+              meta: { interface: "input-multiline", width: "full" },
+            },
+          ],
+        },
+      }),
+      ...seo,
+    ],
+  },
+  private_solutions: {
+    note: "Частным клиентам: варианты решения для объекта",
+    sortField: "sort",
+    fields: [
+      status,
+      sort,
+      m2o("object", "private_objects", { note: "Объект" }),
+      f("title", "str", { ...required, note: "Название варианта" }),
+      f("summary", "text", { interface: "input-multiline", note: "Коротко: что даёт вариант" }),
+      f("items", "json", { interface: "tags", note: "Состав (по пунктам)" }),
+      f("price_from", "int", {
+        note: "Работы от, ₽ (с НДС, без оборудования). Пусто — цену не показывать",
+      }),
+      {
+        field: "scheme",
+        type: "uuid",
+        meta: { interface: "file-image", note: "Схема расстановки" },
+        schema: {},
+        _rel: "directus_files",
+      },
+    ],
+  },
   redirects: {
     note: "Перенаправления старых адресов",
     fields: [

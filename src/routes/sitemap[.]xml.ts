@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { loadForSitemap } from "@/lib/cms.functions";
 import { getArticles } from "@/lib/articles.functions";
 import { getProjects } from "@/lib/projects.functions";
+import { getPrivateObjects } from "@/lib/private.functions";
 import { baseUrl } from "@/lib/seo.server";
 import { MAINTENANCE_DIRECTION } from "@/lib/site";
 
@@ -15,11 +16,13 @@ export const Route = createFileRoute("/sitemap.xml")({
         const site = await loadForSitemap();
         const { articles } = await getArticles();
         const projects = await getProjects();
+        const privateObjects = await getPrivateObjects();
         const paths = [
           "/",
           "/business",
           "/residential",
           "/private",
+          ...privateObjects.map((o) => `/private/${o.slug}`),
           "/services",
           "/maintenance",
           "/objects",

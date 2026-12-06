@@ -19,7 +19,6 @@ import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as ObjectsRouteImport } from './routes/objects'
 import { Route as PricesRouteImport } from './routes/prices'
 import { Route as PrivacyRouteImport } from './routes/privacy'
-import { Route as PrivateRouteImport } from './routes/private'
 import { Route as ResidentialRouteImport } from './routes/residential'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -27,6 +26,8 @@ import { Route as ArticlesIndexRouteImport } from './routes/articles.index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
 import { Route as DirectionsSlugRouteImport } from './routes/directions.$slug'
 import { Route as MediaIdRouteImport } from './routes/media.$id'
+import { Route as PrivateIndexRouteImport } from './routes/private.index'
+import { Route as PrivateSlugRouteImport } from './routes/private.$slug'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
@@ -82,11 +83,6 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivateRoute = PrivateRouteImport.update({
-  id: '/private',
-  path: '/private',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ResidentialRoute = ResidentialRouteImport.update({
   id: '/residential',
   path: '/residential',
@@ -122,6 +118,16 @@ const MediaIdRoute = MediaIdRouteImport.update({
   path: '/media/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivateIndexRoute = PrivateIndexRouteImport.update({
+  id: '/private/',
+  path: '/private/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivateSlugRoute = PrivateSlugRouteImport.update({
+  id: '/private/$slug',
+  path: '/private/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsIndexRoute = ProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -154,16 +160,17 @@ export interface FileRoutesByFullPath {
   '/objects': typeof ObjectsRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
-  '/private': typeof PrivateRoute
   '/residential': typeof ResidentialRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/directions/$slug': typeof DirectionsSlugRoute
   '/media/$id': typeof MediaIdRoute
+  '/private/$slug': typeof PrivateSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/articles/': typeof ArticlesIndexRoute
+  '/private/': typeof PrivateIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/services/': typeof ServicesIndexRoute
 }
@@ -178,16 +185,17 @@ export interface FileRoutesByTo {
   '/objects': typeof ObjectsRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
-  '/private': typeof PrivateRoute
   '/residential': typeof ResidentialRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/directions/$slug': typeof DirectionsSlugRoute
   '/media/$id': typeof MediaIdRoute
+  '/private/$slug': typeof PrivateSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/articles': typeof ArticlesIndexRoute
+  '/private': typeof PrivateIndexRoute
   '/projects': typeof ProjectsIndexRoute
   '/services': typeof ServicesIndexRoute
 }
@@ -203,16 +211,17 @@ export interface FileRoutesById {
   '/objects': typeof ObjectsRoute
   '/prices': typeof PricesRoute
   '/privacy': typeof PrivacyRoute
-  '/private': typeof PrivateRoute
   '/residential': typeof ResidentialRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/directions/$slug': typeof DirectionsSlugRoute
   '/media/$id': typeof MediaIdRoute
+  '/private/$slug': typeof PrivateSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/articles/': typeof ArticlesIndexRoute
+  '/private/': typeof PrivateIndexRoute
   '/projects/': typeof ProjectsIndexRoute
   '/services/': typeof ServicesIndexRoute
 }
@@ -229,16 +238,17 @@ export interface FileRouteTypes {
     | '/objects'
     | '/prices'
     | '/privacy'
-    | '/private'
     | '/residential'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/articles/$slug'
     | '/directions/$slug'
     | '/media/$id'
+    | '/private/$slug'
     | '/projects/$slug'
     | '/services/$slug'
     | '/articles/'
+    | '/private/'
     | '/projects/'
     | '/services/'
   fileRoutesByTo: FileRoutesByTo
@@ -253,16 +263,17 @@ export interface FileRouteTypes {
     | '/objects'
     | '/prices'
     | '/privacy'
-    | '/private'
     | '/residential'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/articles/$slug'
     | '/directions/$slug'
     | '/media/$id'
+    | '/private/$slug'
     | '/projects/$slug'
     | '/services/$slug'
     | '/articles'
+    | '/private'
     | '/projects'
     | '/services'
   id:
@@ -277,16 +288,17 @@ export interface FileRouteTypes {
     | '/objects'
     | '/prices'
     | '/privacy'
-    | '/private'
     | '/residential'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/articles/$slug'
     | '/directions/$slug'
     | '/media/$id'
+    | '/private/$slug'
     | '/projects/$slug'
     | '/services/$slug'
     | '/articles/'
+    | '/private/'
     | '/projects/'
     | '/services/'
   fileRoutesById: FileRoutesById
@@ -302,16 +314,17 @@ export interface RootRouteChildren {
   ObjectsRoute: typeof ObjectsRoute
   PricesRoute: typeof PricesRoute
   PrivacyRoute: typeof PrivacyRoute
-  PrivateRoute: typeof PrivateRoute
   ResidentialRoute: typeof ResidentialRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   DirectionsSlugRoute: typeof DirectionsSlugRoute
   MediaIdRoute: typeof MediaIdRoute
+  PrivateSlugRoute: typeof PrivateSlugRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
+  PrivateIndexRoute: typeof PrivateIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
 }
@@ -388,13 +401,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/private': {
-      id: '/private'
-      path: '/private'
-      fullPath: '/private'
-      preLoaderRoute: typeof PrivateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/residential': {
       id: '/residential'
       path: '/residential'
@@ -444,6 +450,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/private/': {
+      id: '/private/'
+      path: '/private'
+      fullPath: '/private/'
+      preLoaderRoute: typeof PrivateIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/private/$slug': {
+      id: '/private/$slug'
+      path: '/private/$slug'
+      fullPath: '/private/$slug'
+      preLoaderRoute: typeof PrivateSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/': {
       id: '/projects/'
       path: '/projects'
@@ -486,16 +506,17 @@ const rootRouteChildren: RootRouteChildren = {
   ObjectsRoute: ObjectsRoute,
   PricesRoute: PricesRoute,
   PrivacyRoute: PrivacyRoute,
-  PrivateRoute: PrivateRoute,
   ResidentialRoute: ResidentialRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   DirectionsSlugRoute: DirectionsSlugRoute,
   MediaIdRoute: MediaIdRoute,
+  PrivateSlugRoute: PrivateSlugRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,
+  PrivateIndexRoute: PrivateIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   ServicesIndexRoute: ServicesIndexRoute,
 }

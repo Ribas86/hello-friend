@@ -1,16 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { getPrivateObjects } from "@/lib/private.functions";
 import { Check } from "lucide-react";
 import { pics } from "@/lib/images";
 import { homeObjects } from "@/lib/site";
 import { PageHero, Section, Steps, seo, ContactNotice } from "@/components/site/blocks";
 
-export const Route = createFileRoute("/private")({
+export const Route = createFileRoute("/private/")({
   head: () =>
     seo(
       "Системы безопасности для частных клиентов",
       "Камеры для квартиры, частного дома, дачи и гаража с просмотром со смартфона. Подбор, установка и обслуживание.",
       { geo: true },
     ),
+  loader: async () => ({ objects: await getPrivateObjects() }),
   component: Page,
 });
 
@@ -25,6 +28,7 @@ const tasks = [
 ];
 
 function Page() {
+  const { objects } = Route.useLoaderData();
   return (
     <>
       <PageHero
@@ -42,13 +46,33 @@ function Page() {
       </PageHero>
 
       <Section eyebrow="Для каких объектов" title="Подходит для">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {homeObjects.map((o) => (
-            <div key={o} className="rounded-xl border bg-card p-6 font-medium shadow-card">
-              {o}
-            </div>
-          ))}
-        </div>
+        {objects.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {objects.map((o) => (
+              <Link
+                key={o.slug}
+                to="/private/$slug"
+                params={{ slug: o.slug }}
+                className="tap-card group flex flex-col rounded-xl border bg-card p-6 shadow-card transition hover:border-primary"
+              >
+                <span className="font-semibold">{o.cardTitle}</span>
+                {o.short && <span className="mt-2 text-sm text-muted-foreground">{o.short}</span>}
+                <span className="mt-auto flex items-center gap-1.5 pt-4 text-sm font-medium text-primary">
+                  Варианты решения
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {homeObjects.map((o) => (
+              <div key={o} className="rounded-xl border bg-card p-6 font-medium shadow-card">
+                {o}
+              </div>
+            ))}
+          </div>
+        )}
       </Section>
 
       <Section eyebrow="Задачи" title="Что можно решить" dark>
