@@ -33,5 +33,14 @@ fi
 # Сайт проверяем после первичной загрузки: до неё у читателя сайта ещё нет прав и CMS отвечает 401
 wait_for "site" "docker compose exec -T site node -e \"fetch('http://localhost:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"" site
 docker image prune -f >/dev/null
+# Ночная резервная копия: 00:00 UTC = 03:00 МСК (строка в crontab пользователя deploy, без повторов)
+CRON_LINE="0 0 * * * $(pwd)/infra/server/backup.sh >> $(pwd)/backups/backup.log 2>&1"
+mkdir -p backups && chmod 700 backups
+if command -v crontab >/dev/null; then
+  { crontab -l 2>/dev/null | grep -v 'infra/server/backup.sh' || true; echo "$CRON_LINE"; } | crontab -
+  echo "OK: ночная копия в crontab"
+else
+  echo "ВНИМАНИЕ: нет crontab — ночная копия не настроена"
+fi
 echo "Развёртывание завершено: $(date -Is)"
 docker compose ps

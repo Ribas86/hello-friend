@@ -1,5 +1,5 @@
 name: Production backup
-# Разовая копия рабочего сайта: база CMS (pg_dump) и загруженные файлы — в /opt/quality/backups на самом сервере.
+# Копия рабочего сайта вручную (тот же скрипт, что ночью): база CMS и загруженные файлы — в /opt/quality/backups.
 # Данные никуда из сервера не уходят (репозиторий публичный). Запуск: пуш в ветку prod-backup.
 on:
   push:
@@ -17,25 +17,7 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'
-          set -euo pipefail
-          umask 077
-          cd /opt/quality && set -a && . ./.env && set +a
-          name="kveliti-$(date -u +%Y-%m-%d-%H%M)"
-          dir="/opt/quality/backups/$name"
-          mkdir -p "$dir"
-          docker compose exec -T postgres pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc </dev/null > "$dir/db.dump"
-          docker compose exec -T cms tar -C /app/uploads -cf - . </dev/null > "$dir/uploads.tar"
-          # проверка: копия базы читается, архив файлов открывается
-          docker compose exec -T postgres pg_restore -l </dev/null < "$dir/db.dump" | grep -c "TABLE DATA" | sed 's/^/таблиц с данными в копии: /'
-          echo "файлов в архиве: $(tar -tf "$dir/uploads.tar" | grep -vc '/$')"
-          tar -C /opt/quality/backups -czf "/opt/quality/backups/$name.tar.gz" "$name"
-          rm -rf "$dir"
-          (cd /opt/quality/backups && sha256sum "$name.tar.gz" > "$name.tar.gz.sha256")
-          ls -la /opt/quality/backups
-          echo "ГОТОВО: /opt/quality/backups/$name.tar.gz"
-          df -h / | tail -1
-          REMOTE
+          ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/quality && bash infra/server/backup.sh && crontab -l | grep backup && ls -la backups && date'
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
