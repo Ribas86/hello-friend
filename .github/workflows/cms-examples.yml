@@ -1,16 +1,16 @@
-name: CMS examples (test)
-# Примеры объектов портфолио на ТЕСТОВОМ сервере.
+name: CMS examples (production)
+# Примеры объектов портфолио на РАБОЧЕМ сервере (kveliti.ru).
 # Пуш в ветку cms-examples-add — добавить, в cms-examples-remove — удалить (адреса primer-*).
 on:
   push:
     branches: [cms-examples-add, cms-examples-remove]
-concurrency: deploy-test
+concurrency: deploy-prod
 permissions:
   contents: read
 jobs:
   examples:
     runs-on: ubuntu-latest
-    environment: test
+    environment: production
     timeout-minutes: 10
     steps:
       - name: Настроить SSH

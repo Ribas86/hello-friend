@@ -1,15 +1,15 @@
-name: CMS company settings (test)
-# Название и адрес компании в «Настройках сайта» на ТЕСТОВОМ сервере.
+name: CMS company settings (production)
+# Название и адрес компании в «Настройках сайта» на РАБОЧЕМ сервере (kveliti.ru).
 on:
   push:
     branches: [cms-settings-company]
-concurrency: deploy-test
+concurrency: deploy-prod
 permissions:
   contents: read
 jobs:
   settings:
     runs-on: ubuntu-latest
-    environment: test
+    environment: production
     timeout-minutes: 10
     steps:
       - name: Настроить SSH

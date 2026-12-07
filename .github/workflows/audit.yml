@@ -1,5 +1,5 @@
 name: Site audit
-# Только чтение: обход рабочего (kveliti.ru) и тестового сайта, отчёт — артефактом запуска.
+# Только чтение: обход рабочего сайта (kveliti.ru), отчёт — артефактом запуска.
 on:
   push:
     branches: [site-audit]
@@ -15,8 +15,6 @@ jobs:
         with: { node-version: 22 }
       - name: Рабочий сайт
         run: node infra/audit/crawl.mjs https://kveliti.ru prod.json
-      - name: Тестовый сайт
-        run: node infra/audit/crawl.mjs http://83.166.245.147 test.json || echo '{}' > test.json
       - name: Внешние проверки
         run: |
           {
@@ -30,11 +28,10 @@ jobs:
           echo "== dns"; for t in A AAAA MX TXT; do echo "$t: $(dig +short kveliti.ru $t | tr '\n' ' ')"; done
           } > external.txt 2>&1; cat external.txt
       - name: Выгрузить в журнал
-        run: tar -czf - prod.json test.json external.txt | base64 -w0 | sed 's/^/AUDITB64:/'; echo
+        run: tar -czf - prod.json external.txt | base64 -w0 | sed 's/^/AUDITB64:/'; echo
       - uses: actions/upload-artifact@v4
         with:
           name: audit
           path: |
             prod.json
-            test.json
             external.txt
