@@ -29,6 +29,7 @@ jobs:
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/quality && docker compose ps --format "{{.Service}} {{.State}}" &&
+            echo "== резервные копии"; cat /opt/quality/backups/*.sha256 2>/dev/null;
             echo "== TLS ошибки за 30 минут"; docker compose logs --since 30m caddy 2>&1 | grep -aiE "handshake|tls" | tail -n 8;
             docker compose logs --since 2h caddy 2>&1 | grep -aoE "\"msg\":\"(certificate obtained successfully|could not get certificate from issuer|obtaining certificate)[^\"]*\"[^}]{0,120}" | tail -n 12'
         env:
