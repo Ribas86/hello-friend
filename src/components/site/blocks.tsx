@@ -374,7 +374,7 @@ export function ContactNotice({ withCalculator = true }: { withCalculator?: bool
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <a href={`tel:${company.phone.replace(/[^+\d]/g, "")}`} className="btn btn-primary">
-            <Phone className="h-4 w-4" />
+            <Phone className="h-4 w-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />
             {company.phone}
           </a>
           {withCalculator && (

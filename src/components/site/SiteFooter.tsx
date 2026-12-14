@@ -46,7 +46,12 @@ export function SiteFooter() {
                   href={`tel:${company.phone.replace(/[^+\d]/g, "")}`}
                   className="inline-flex items-center gap-1.5 align-middle hover:text-primary"
                 >
-                  <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <Phone
+                    className="h-4 w-4 shrink-0 text-primary"
+                    fill="currentColor"
+                    strokeWidth={0}
+                    aria-hidden="true"
+                  />
                   {company.phone}
                 </a>
               </p>

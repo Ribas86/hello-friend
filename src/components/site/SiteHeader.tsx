@@ -44,7 +44,12 @@ export function SiteHeader() {
                 href={tel}
                 className="inline-flex items-center gap-2 font-semibold text-ink-foreground hover:text-primary"
               >
-                <Phone className="h-4 w-4 text-primary" />
+                <Phone
+                  className="h-4 w-4 text-primary"
+                  fill="currentColor"
+                  strokeWidth={0}
+                  aria-hidden="true"
+                />
                 {company.phone}
               </a>
             </div>
@@ -113,7 +118,7 @@ export function SiteHeader() {
               aria-label={`Позвонить: ${company.phone}`}
               className="flex h-11 w-11 items-center justify-center rounded-md bg-primary text-primary-foreground sm:hidden"
             >
-              <Phone className="h-5 w-5" />
+              <Phone className="h-5 w-5" fill="currentColor" strokeWidth={0} aria-hidden="true" />
             </a>
           )}
           <button
