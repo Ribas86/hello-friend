@@ -1,37 +1,81 @@
 name: Site audit
-# Только чтение: обход рабочего сайта (kveliti.ru), отчёт — артефактом запуска.
+# Только чтение: полный обход рабочего сайта (kveliti.ru), скорость, безопасность снаружи и на сервере.
+# Ничего не меняет. Запуск — пуш в ветку site-audit. Отчёт — артефактом запуска и в журнале (AUDITB64).
 on:
   push:
     branches: [site-audit]
+concurrency: deploy-prod
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    environment: production
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Рабочий сайт
-        run: node infra/audit/crawl.mjs https://kveliti.ru prod.json
-      - name: Внешние проверки
+      - name: Обход сайта (ссылки, мета-теги, дубли)
+        run: node infra/audit/full.mjs https://kveliti.ru > seo.md; tail -n 5 seo.md
+      - name: Скорость (Lighthouse, мобильный)
         run: |
+          npm i -g lighthouse@12 >/dev/null 2>&1
+          for p in / /services /private/dom /articles/kompleksnaya-sistema-bezopasnosti-sklada /contacts; do
+            lighthouse "https://kveliti.ru$p" --quiet --chrome-flags="--headless=new --no-sandbox" \
+              --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=lh.json >/dev/null 2>&1 || true
+            node -e '
+              const r=require("./lh.json"),c=r.categories,a=r.audits;
+              const s=k=>Math.round((c[k]?.score??0)*100);
+              console.log(`${process.argv[1]}: perf ${s("performance")}, a11y ${s("accessibility")}, bp ${s("best-practices")}, seo ${s("seo")} | LCP ${a["largest-contentful-paint"]?.displayValue} CLS ${a["cumulative-layout-shift"]?.displayValue} TBT ${a["total-blocking-time"]?.displayValue}`);
+              const bad=Object.values(a).filter(x=>x.score!==null&&x.score<0.9&&x.scoreDisplayMode!=="informative"&&x.scoreDisplayMode!=="notApplicable"&&x.scoreDisplayMode!=="manual").map(x=>"   - "+x.id+": "+(x.displayValue||x.title));
+              console.log(bad.slice(0,14).join("\n"));
+            ' "$p" >> lighthouse.txt 2>&1 || echo "$p: ошибка" >> lighthouse.txt
+          done
+          cat lighthouse.txt
+      - name: Безопасность снаружи
+        run: |
+          sudo apt-get install -y -qq nmap >/dev/null 2>&1 || true
           {
-          echo "== www"; curl -sI https://www.kveliti.ru/services | grep -iE "^(HTTP|location)"
-          echo "== http"; curl -sI http://kveliti.ru/ | grep -iE "^(HTTP|location)"
-          echo "== admin"; curl -sI https://admin.kveliti.ru/ | grep -iE "^HTTP"
-          echo "== tls"; echo | openssl s_client -connect kveliti.ru:443 -servername kveliti.ru 2>/dev/null | openssl x509 -noout -issuer -enddate
-          echo "== headers"; curl -sI https://kveliti.ru/ | grep -iE "^(strict|x-content|referrer|content-encoding|cache-control|server)"
-          echo "== timing"; for p in / /services /prices /private/dom /articles; do curl -s -o /dev/null -w "$p ttfb=%{time_starttransfer}s total=%{time_total}s size=%{size_download}\n" https://kveliti.ru$p; done
-          echo "== assets"; curl -s https://kveliti.ru/ | grep -oE '/assets/[^"]+\.(js|css)' | sort -u | head -40 | while read a; do curl -s -o /dev/null -H 'accept-encoding: br,gzip' -w "$a %{size_download}\n" https://kveliti.ru$a; done
-          echo "== dns"; for t in A AAAA MX TXT; do echo "$t: $(dig +short kveliti.ru $t | tr '\n' ' ')"; done
-          } > external.txt 2>&1; cat external.txt
+          for h in kveliti.ru admin.kveliti.ru; do
+            echo "== заголовки $h"; curl -sI "https://$h/" | grep -viE "^(date|content-length|etag|vary|alt-svc|via)" ; done
+          echo "== TLS-протоколы"
+          for v in tls1 tls1_1 tls1_2 tls1_3; do printf "%s: " $v; echo | timeout 8 openssl s_client -connect kveliti.ru:443 -servername kveliti.ru -$v 2>/dev/null | grep -q "BEGIN CERTIFICATE" && echo "ДА" || echo "нет"; done
+          echo "== сертификат"; echo | openssl s_client -connect kveliti.ru:443 -servername kveliti.ru 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName -enddate
+          echo "== открытые порты (top 1000 + базы)"; nmap -Pn -T4 --top-ports 1000 -p T:5432,8055,3000,2375,6379,3306 152.228.123.128 2>/dev/null | grep -E "^[0-9]+/|Host is|filtered"
+          echo "== методы HTTP"; for m in TRACE OPTIONS PUT DELETE; do printf "%s: " $m; curl -s -o /dev/null -w "%{http_code}\n" -X $m https://kveliti.ru/; done
+          echo "== служебные файлы на сайте"
+          for p in /.env /.git/HEAD /docker-compose.yml /package.json /backups/ /server/info /admin /_serverFn/ /.output/ /node_modules/; do printf "%s → " $p; curl -s -o /dev/null -w "%{http_code}\n" "https://kveliti.ru$p"; done
+          echo "== Directus без входа (должно быть 401/403 или пусто)"
+          for p in /server/info /server/health /server/specs/oas /users /files /roles /policies /permissions /settings /items/site_settings /items/articles?limit=1 /items/services?limit=1 /items/private_objects?limit=1 /items/directions?limit=1 /activity /revisions /extensions /graphql?query=%7B__schema%7Btypes%7Bname%7D%7D%7D; do
+            printf "%s → " "$p"; curl -s -w " [%{http_code}]\n" "https://admin.kveliti.ru$p" | head -c 220; echo; done
+          echo "== CORS Directus"; curl -sI -H "Origin: https://evil.example" https://admin.kveliti.ru/server/ping | grep -i "access-control" || echo "нет CORS-заголовков"
+          echo "== вход в Directus: защита от перебора (5 неверных попыток)"
+          for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w "%{http_code} " -H 'content-type: application/json' -d '{"email":"audit-nobody@example.com","password":"wrong"}' https://admin.kveliti.ru/auth/login; done; echo
+          echo "== DNS почты"; for n in kveliti.ru _dmarc.kveliti.ru mail._domainkey.kveliti.ru; do echo "$n: $(dig +short TXT $n | tr '\n' ' ' | cut -c1-120)"; done; echo "MX: $(dig +short MX kveliti.ru)"
+          echo "== CAA"; dig +short CAA kveliti.ru || true
+          } > security-ext.txt 2>&1; cat security-ext.txt
+      - name: Безопасность на сервере (только чтение)
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' < infra/audit/server.sh > security-srv.txt 2>&1; cat security-srv.txt
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
       - name: Выгрузить в журнал
-        run: tar -czf - prod.json external.txt | base64 -w0 | sed 's/^/AUDITB64:/'; echo
+        if: always()
+        run: tar -czf - seo.md full.json lighthouse.txt security-ext.txt security-srv.txt 2>/dev/null | base64 -w0 | sed 's/^/AUDITB64:/'; echo
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: audit
           path: |
-            prod.json
-            external.txt
+            seo.md
+            full.json
+            lighthouse.txt
+            security-ext.txt
+            security-srv.txt
