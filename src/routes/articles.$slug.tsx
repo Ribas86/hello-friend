@@ -74,6 +74,9 @@ function Page() {
             <img
               src={`${a.cover}?w=1400`}
               alt={a.title}
+              width={1400}
+              height={788}
+              fetchPriority="high"
               className="mb-8 aspect-[16/9] w-full rounded-2xl object-cover"
             />
           )}

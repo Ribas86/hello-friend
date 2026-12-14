@@ -60,6 +60,8 @@ export function ArticlesNewspaper({ items }: { items: ArticleSummary[] }) {
                 <img
                   src={`${lead.cover}?w=900`}
                   alt={lead.title}
+                  width={900}
+                  height={675}
                   loading="lazy"
                   className="aspect-[4/3] w-full object-cover grayscale-[.15]"
                 />

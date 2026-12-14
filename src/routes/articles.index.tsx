@@ -77,6 +77,8 @@ function Page() {
                     <img
                       src={`${a.cover}?w=800`}
                       alt={a.title}
+                      width={800}
+                      height={450}
                       loading="lazy"
                       className="aspect-[16/9] w-full object-cover"
                     />

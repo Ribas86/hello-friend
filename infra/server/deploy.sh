@@ -12,6 +12,13 @@ INIT=0
 [ -f .initialized ] || INIT=1
 
 docker compose up -d --build --remove-orphans
+# Caddyfile подключён как отдельный файл: после замены файла при выкладке контейнер видит старую копию.
+# Если настройки изменились — пересоздаём только Caddy (перерыв 1–2 секунды), иначе ничего не делаем.
+CF=infra/Caddyfile; if grep -qE "^COMPOSE_FILE=.*prod" .env; then CF=infra/Caddyfile.prod; fi
+if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile </dev/null 2>/dev/null | cmp -s - "$CF"; then
+  echo "Настройки Caddy изменились — перезапуск Caddy"
+  docker compose up -d --force-recreate --no-deps caddy
+fi
 
 wait_for() { # имя, команда
   for _ in $(seq 1 60); do

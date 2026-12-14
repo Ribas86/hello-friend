@@ -2,6 +2,7 @@ import { useSite } from "@/lib/use-site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { PageHero, Section, CtaBand, seo } from "@/components/site/blocks";
+import { DirectionLink } from "@/components/site/media";
 
 export const Route = createFileRoute("/services/")({
   head: () =>
@@ -41,13 +42,12 @@ function Page() {
                 </Link>
               ))}
             </div>
-            <Link
-              to="/directions/$slug"
-              params={{ slug: d.slug }}
+            <DirectionLink
+              slug={d.slug}
               className="mt-6 inline-block text-sm text-primary hover:underline"
             >
               О направлении →
-            </Link>
+            </DirectionLink>
           </Section>
         );
       })}

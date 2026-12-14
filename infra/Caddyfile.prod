@@ -7,6 +7,9 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
+	# Адрес с двойной косой чертой (//services) — сразу одним переходом на https и правильный путь
+	@dslash path_regexp dslash ^//+(.*)$
+	redir @dslash https://{host}/{re.dslash.1} permanent
 	reverse_proxy site:3000
 }
 
