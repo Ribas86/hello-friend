@@ -22,6 +22,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResidentialRouteImport } from './routes/residential'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as WeatherRouteImport } from './routes/weather'
 import { Route as ArticlesIndexRouteImport } from './routes/articles.index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles.$slug'
 import { Route as DirectionsSlugRouteImport } from './routes/directions.$slug'
@@ -98,6 +99,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WeatherRoute = WeatherRouteImport.update({
+  id: '/weather',
+  path: '/weather',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
   id: '/articles/',
   path: '/articles/',
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/residential': typeof ResidentialRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/weather': typeof WeatherRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/directions/$slug': typeof DirectionsSlugRoute
   '/media/$id': typeof MediaIdRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/residential': typeof ResidentialRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/weather': typeof WeatherRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/directions/$slug': typeof DirectionsSlugRoute
   '/media/$id': typeof MediaIdRoute
@@ -214,6 +222,7 @@ export interface FileRoutesById {
   '/residential': typeof ResidentialRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/weather': typeof WeatherRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/directions/$slug': typeof DirectionsSlugRoute
   '/media/$id': typeof MediaIdRoute
@@ -241,6 +250,7 @@ export interface FileRouteTypes {
     | '/residential'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/weather'
     | '/articles/$slug'
     | '/directions/$slug'
     | '/media/$id'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/residential'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/weather'
     | '/articles/$slug'
     | '/directions/$slug'
     | '/media/$id'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/residential'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/weather'
     | '/articles/$slug'
     | '/directions/$slug'
     | '/media/$id'
@@ -317,6 +329,7 @@ export interface RootRouteChildren {
   ResidentialRoute: typeof ResidentialRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  WeatherRoute: typeof WeatherRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   DirectionsSlugRoute: typeof DirectionsSlugRoute
   MediaIdRoute: typeof MediaIdRoute
@@ -422,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/weather': {
+      id: '/weather'
+      path: '/weather'
+      fullPath: '/weather'
+      preLoaderRoute: typeof WeatherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/articles/': {
       id: '/articles/'
       path: '/articles'
@@ -509,6 +529,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResidentialRoute: ResidentialRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  WeatherRoute: WeatherRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   DirectionsSlugRoute: DirectionsSlugRoute,
   MediaIdRoute: MediaIdRoute,

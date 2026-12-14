@@ -69,9 +69,14 @@ export function SiteFooter() {
           <span>
             © {new Date().getFullYear()} {company.name} · ИНН {legal.inn} · ОГРН {legal.ogrn}
           </span>
-          <Link to="/privacy" className="inline-block py-1 hover:text-primary">
-            Политика обработки персональных данных
-          </Link>
+          <span className="flex flex-wrap gap-x-6">
+            <Link to="/weather" className="inline-block py-1 hover:text-primary">
+              Погода в Москве
+            </Link>
+            <Link to="/privacy" className="inline-block py-1 hover:text-primary">
+              Политика обработки персональных данных
+            </Link>
+          </span>
         </div>
       </div>
     </footer>
