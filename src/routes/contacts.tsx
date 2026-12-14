@@ -20,7 +20,11 @@ function Page() {
       <PageHero
         eyebrow="Контакты"
         title="Контакты и реквизиты"
-        lead="Контактные данные компании будут опубликованы здесь. Предварительную стоимость можно узнать в калькуляторе."
+        lead={
+          company.phone
+            ? "Позвоните или напишите — ответим на вопросы и договоримся об обследовании объекта. Предварительную стоимость можно узнать в калькуляторе."
+            : "Контактные данные компании будут опубликованы здесь. Предварительную стоимость можно узнать в калькуляторе."
+        }
       />
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
@@ -31,12 +35,33 @@ function Page() {
             </p>
             <p>
               <span className="text-muted-foreground">Телефон: </span>
-              {company.phone ?? "будет добавлен"}
+              {company.phone ? (
+                <a
+                  href={`tel:${company.phone.replace(/[^+\d]/g, "")}`}
+                  className="font-semibold text-primary hover:underline"
+                >
+                  {company.phone}
+                </a>
+              ) : (
+                "будет добавлен"
+              )}
             </p>
             <p>
               <span className="text-muted-foreground">Email: </span>
-              {company.email ?? "будет добавлен"}
+              {company.email ? (
+                <a href={`mailto:${company.email}`} className="text-primary hover:underline">
+                  {company.email}
+                </a>
+              ) : (
+                "будет добавлен"
+              )}
             </p>
+            {company.workHours && (
+              <p>
+                <span className="text-muted-foreground">Часы работы: </span>
+                {company.workHours}
+              </p>
+            )}
             <p>
               <span className="text-muted-foreground">Адрес: </span>
               {company.address ?? "будет добавлен"}

@@ -2,7 +2,8 @@ import { region } from "@/lib/site";
 import { StepsSignal } from "./StepsSignal";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Phone } from "lucide-react";
+import { useSite } from "@/lib/use-site";
 import type { Pic } from "@/lib/images";
 import { clip, pageTitle } from "@/lib/utils";
 import { Breadcrumbs, Picture, type Crumb } from "./media";
@@ -362,6 +363,37 @@ export function seo(title: string, description: string, opts: { geo?: boolean } 
 }
 
 export function ContactNotice({ withCalculator = true }: { withCalculator?: boolean }) {
+  const { company } = useSite();
+  if (company.phone) {
+    return (
+      <div className="rounded-xl border bg-card p-7 shadow-card">
+        <p className="font-semibold">Обсудим ваш объект</p>
+        <p className="mt-2 text-muted-foreground">
+          Позвоните — ответим на вопросы и договоримся об обследовании.
+          {company.workHours ? ` ${company.workHours}.` : ""}
+        </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <a href={`tel:${company.phone.replace(/[^+\d]/g, "")}`} className="btn btn-primary">
+            <Phone className="h-4 w-4" />
+            {company.phone}
+          </a>
+          {withCalculator && (
+            <Link to="/calculator" className="btn btn-outline">
+              Рассчитать стоимость
+            </Link>
+          )}
+        </div>
+        {company.email && (
+          <p className="mt-4 text-sm text-muted-foreground">
+            Или напишите:{" "}
+            <a href={`mailto:${company.email}`} className="text-primary hover:underline">
+              {company.email}
+            </a>
+          </p>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="rounded-xl border bg-card p-7 shadow-card">
       <p className="font-semibold">Контактные данные скоро появятся на сайте</p>

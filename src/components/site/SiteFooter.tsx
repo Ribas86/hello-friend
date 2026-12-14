@@ -56,6 +56,7 @@ export function SiteFooter() {
                 </a>
               </p>
             )}
+            {company.workHours && <p>{company.workHours}</p>}
             {company.address && <p>{company.address}</p>}
             <Link to="/contacts" className="inline-block py-1 text-primary hover:underline">
               Связаться с нами →
