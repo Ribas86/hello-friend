@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Mail, Phone } from "lucide-react";
 import { legal, nav, region } from "@/lib/site";
 import { useSite } from "@/lib/use-site";
 
@@ -43,15 +44,20 @@ export function SiteFooter() {
               <p>
                 <a
                   href={`tel:${company.phone.replace(/[^+\d]/g, "")}`}
-                  className="hover:text-primary"
+                  className="inline-flex items-center gap-1.5 align-middle hover:text-primary"
                 >
+                  <Phone className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   {company.phone}
                 </a>
               </p>
             )}
             {company.email && (
               <p>
-                <a href={`mailto:${company.email}`} className="hover:text-primary">
+                <a
+                  href={`mailto:${company.email}`}
+                  className="inline-flex items-center gap-1.5 align-middle hover:text-primary"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   {company.email}
                 </a>
               </p>

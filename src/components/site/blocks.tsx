@@ -2,7 +2,7 @@ import { region } from "@/lib/site";
 import { StepsSignal } from "./StepsSignal";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, Phone } from "lucide-react";
+import { ChevronDown, Mail, Phone } from "lucide-react";
 import { useSite } from "@/lib/use-site";
 import type { Pic } from "@/lib/images";
 import { clip, pageTitle } from "@/lib/utils";
@@ -386,7 +386,11 @@ export function ContactNotice({ withCalculator = true }: { withCalculator?: bool
         {company.email && (
           <p className="mt-4 text-sm text-muted-foreground">
             Или напишите:{" "}
-            <a href={`mailto:${company.email}`} className="text-primary hover:underline">
+            <a
+              href={`mailto:${company.email}`}
+              className="inline-flex items-center gap-1.5 align-middle text-primary hover:underline"
+            >
+              <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
               {company.email}
             </a>
           </p>

@@ -1,6 +1,6 @@
 import { useSite } from "@/lib/use-site";
 import { Link } from "@tanstack/react-router";
-import { Menu, Phone, X } from "lucide-react";
+import { Mail, Menu, Phone, X } from "lucide-react";
 import { LogoMark } from "./LogoMark";
 import { useEffect, useState } from "react";
 import { nav, region } from "@/lib/site";
@@ -32,7 +32,11 @@ export function SiteHeader() {
             <div className="flex items-center gap-6">
               {company.workHours && <span>{company.workHours}</span>}
               {company.email && (
-                <a href={`mailto:${company.email}`} className="hover:text-primary">
+                <a
+                  href={`mailto:${company.email}`}
+                  className="inline-flex items-center gap-1.5 align-middle hover:text-primary"
+                >
+                  <Mail className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                   {company.email}
                 </a>
               )}

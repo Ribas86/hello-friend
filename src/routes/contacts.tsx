@@ -1,6 +1,7 @@
 import { useSite } from "@/lib/use-site";
 import { legal, region } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
+import { Mail } from "lucide-react";
 import { PageHero, Section, ContactNotice, seo } from "@/components/site/blocks";
 
 export const Route = createFileRoute("/contacts")({
@@ -49,7 +50,11 @@ function Page() {
             <p>
               <span className="text-muted-foreground">Email: </span>
               {company.email ? (
-                <a href={`mailto:${company.email}`} className="text-primary hover:underline">
+                <a
+                  href={`mailto:${company.email}`}
+                  className="inline-flex items-center gap-1.5 align-middle text-primary hover:underline"
+                >
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {company.email}
                 </a>
               ) : (
