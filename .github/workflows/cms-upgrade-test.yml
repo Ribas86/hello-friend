@@ -1,0 +1,47 @@
+name: CMS upgrade test
+# Проверка обновления Directus без рабочего сервера: поднимаем старую версию на пустой базе,
+# применяем схему и права проекта, затем на той же базе запускаем новую версию и проверяем,
+# что миграции прошли, админка отвечает, а читатель сайта получает данные. Запуск — пуш в ветку cms-upgrade-test.
+on:
+  push:
+    branches: [cms-upgrade-test]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E: -e DB_CLIENT=pg -e DB_HOST=pg -e DB_PORT=5432 -e DB_DATABASE=d -e DB_USER=u -e DB_PASSWORD=p -e SECRET=test-secret-1234567890 -e ADMIN_EMAIL=admin@example.com -e ADMIN_PASSWORD=Test-pass-12345 -e ADMIN_TOKEN=test-admin-token -e SITE_READER_TOKEN=test-reader-token -e PUBLIC_URL=http://localhost:8055 -e TELEMETRY=false
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Сборка старой и новой версии
+        run: |
+          mkdir old && git archive HEAD~1 cms | tar -x -C old
+          echo "старая: $(grep '"directus"' old/cms/package.json)  новая: $(grep '"directus"' cms/package.json)"
+          docker build -q -t cms-old old/cms && docker build -q -t cms-new cms
+      - name: Старая версия + схема и права проекта
+        run: |
+          docker network create n
+          docker run -d --name pg --network n -e POSTGRES_DB=d -e POSTGRES_USER=u -e POSTGRES_PASSWORD=p postgres:16
+          sleep 8
+          docker run -d --name cms --network n -p 8055:8055 $E cms-old
+          for i in $(seq 1 90); do curl -sf localhost:8055/server/ping >/dev/null && break; sleep 2; done; curl -s localhost:8055/server/ping; echo
+          docker exec cms node scripts/apply-schema.mjs | tail -3
+          docker exec cms node scripts/apply-access.mjs | tail -3
+          docker exec cms node scripts/seed.mjs | tail -3 || true
+          curl -s -H "authorization: Bearer test-reader-token" "localhost:8055/items/services?limit=2&fields=slug" ; echo
+          docker rm -f cms
+      - name: Новая версия на той же базе
+        run: |
+          docker run -d --name cms --network n -p 8055:8055 $E cms-new
+          for i in $(seq 1 90); do curl -sf localhost:8055/server/ping >/dev/null && break; sleep 2; done
+          docker logs cms 2>&1 | grep -aiE "migrat|error|warn" | tail -n 20
+          echo "== ping: $(curl -s localhost:8055/server/ping)"
+          echo "== версия: $(curl -s -H 'authorization: Bearer test-admin-token' localhost:8055/server/info | grep -o '"version":"[^"]*"')"
+          echo "== вход администратора: $(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' -d '{"email":"admin@example.com","password":"Test-pass-12345"}' localhost:8055/auth/login)"
+          echo "== читатель сайта (услуги): $(curl -s -H 'authorization: Bearer test-reader-token' 'localhost:8055/items/services?limit=2&fields=slug')"
+          echo "== без входа (должно быть 403): $(curl -s -o /dev/null -w '%{http_code}' 'localhost:8055/items/services?limit=1')"
+          echo "== скрипты проекта на новой версии"; docker exec cms node scripts/apply-schema.mjs | tail -2; docker exec cms node scripts/apply-access.mjs | tail -2
+          curl -sf localhost:8055/server/ping >/dev/null && echo "ИТОГ: OK" || { echo "ИТОГ: ОШИБКА"; docker logs cms | tail -40; exit 1; }

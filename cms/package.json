@@ -7,6 +7,6 @@
     "bootstrap": "directus bootstrap"
   },
   "dependencies": {
-    "directus": "12.6.1"
+    "directus": "12.7.0"
   }
 }
