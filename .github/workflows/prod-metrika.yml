@@ -1,0 +1,29 @@
+name: Production metrika
+# Записать номер счётчика Яндекс Метрики (YM_COUNTER_ID) в /opt/quality/.env рабочего сервера. Другие настройки не трогает.
+# Сайт подхватит его при следующей выкладке. Запуск — пуш в ветку prod-metrika (согласовано с заказчиком 16.12.2026).
+on:
+  push:
+    branches: [prod-metrika]
+concurrency: deploy-prod
+permissions:
+  contents: read
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Записать YM_COUNTER_ID
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'set -e; cd /opt/quality
+            cp -p .env backups/env-before-metrika.bak
+            sed -i "/^YM_COUNTER_ID=/d" .env
+            echo "YM_COUNTER_ID=115116052" >> .env
+            grep "^YM_COUNTER_ID=" .env'
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
