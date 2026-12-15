@@ -27,7 +27,7 @@ jobs:
                 await pg.goto('https://kveliti.ru' + p, { waitUntil: 'networkidle' }); await pg.waitForTimeout(4000);
                 const slug = p.replace(/\W+/g, '_') || 'home';
                 await pg.screenshot({ path: `${name}${slug}.png`, fullPage: true });
-                const txt = await pg.evaluate(() => document.querySelector('main')?.innerText.slice(0, 1500));
+                const txt = await pg.evaluate(() => document.querySelector('main')?.innerText.slice(0, 4000));
                 console.log(`=== ${name} ${p}\n${txt}\n--- console:\n${logs.join('\n')}`);
                 await b.close();
               }
@@ -35,5 +35,6 @@ jobs:
           })();
           JS
           node shot.cjs
+          for f in *.png; do echo "SHOTB64:$f:$(base64 -w0 "$f")"; done
       - uses: actions/upload-artifact@v4
         with: { name: shots, path: '*.png' }
