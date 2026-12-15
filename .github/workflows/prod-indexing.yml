@@ -1,0 +1,36 @@
+name: Production indexing
+# Открыть рабочий сайт kveliti.ru для поисковиков: убрать ROBOTS_DISALLOW из /opt/quality/.env и перезапустить только сайт.
+# Других настроек не трогает. Запуск — пуш в ветку prod-indexing (согласовано с заказчиком 16.12.2026).
+on:
+  push:
+    branches: [prod-indexing]
+concurrency: deploy-prod
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Убрать запрет индексации и перезапустить сайт
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'set -e; cd /opt/quality
+            echo "было: $(grep -c "^ROBOTS_DISALLOW=" .env) строк(и) ROBOTS_DISALLOW"
+            cp -p .env backups/env-before-indexing.bak
+            sed -i "/^ROBOTS_DISALLOW=/d" .env
+            echo "стало: $(grep -c "^ROBOTS_DISALLOW=" .env || true) строк(и) ROBOTS_DISALLOW"
+            docker compose up -d site
+            sleep 12
+            echo "== robots.txt"; docker compose exec -T site sh -c "wget -qO- http://localhost:3000/robots.txt"
+            echo "== meta robots на главной: $(docker compose exec -T site sh -c "wget -qO- http://localhost:3000/" | grep -o "<meta name=\"robots\"[^>]*>" | head -1 || echo нет)"
+            echo "== meta robots на /weather: $(docker compose exec -T site sh -c "wget -qO- http://localhost:3000/weather" | grep -o "<meta name=\"robots\"[^>]*>" | head -1 || echo нет)"
+            docker compose ps --format "{{.Service}} {{.State}}"'
+          echo "== снаружи"; curl -s https://kveliti.ru/robots.txt
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
