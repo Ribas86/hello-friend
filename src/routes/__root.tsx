@@ -18,6 +18,7 @@ import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { ScrollTop } from "@/components/site/ScrollTop";
+import { CookieNotice, MetrikaHits } from "@/components/site/Metrika";
 
 function NotFoundComponent() {
   return (
@@ -188,6 +189,8 @@ function RootComponent() {
       </main>
       <SiteFooter />
       <ScrollTop />
+      {site.metrikaId && <MetrikaHits id={site.metrikaId} />}
+      {site.metrikaId && <CookieNotice />}
     </QueryClientProvider>
   );
 }
