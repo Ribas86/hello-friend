@@ -23,7 +23,10 @@ services:
       YM_COUNTER_ID: ${YM_COUNTER_ID:-}
       # 1 — закрыть сайт от поисковиков (до запуска рабочего сайта)
       ROBOTS_DISALLOW: ${ROBOTS_DISALLOW:-0}
-    depends_on: [cms]
+    # Сайт запускается, когда админка готова отдавать данные (иначе после перезагрузки карта сайта неполная)
+    depends_on:
+      cms:
+        condition: service_healthy
   cms:
     build: ./cms
     restart: unless-stopped
@@ -46,8 +49,16 @@ services:
       STORAGE_LOCATIONS: local
       STORAGE_LOCAL_ROOT: /app/uploads
       SITE_READER_TOKEN: ${DIRECTUS_TOKEN}
+      # Не отдавать посторонним описание схемы через GraphQL
+      GRAPHQL_INTROSPECTION: "false"
     volumes: [cms_uploads:/app/uploads]
     depends_on: [postgres]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8055/server/ping').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
   postgres:
     image: postgres:16
     restart: unless-stopped

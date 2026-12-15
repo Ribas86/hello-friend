@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { reachGoal } from "@/lib/metrika";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Info } from "lucide-react";
 import { PageHero, Section, seo, ContactNotice } from "@/components/site/blocks";
@@ -74,7 +75,9 @@ function Page() {
     if (!scenario) return;
     setBusy(true);
     try {
-      setResult(await calculateEstimate({ data: { scenarioId: scenario.id, answers } }));
+      const r = await calculateEstimate({ data: { scenarioId: scenario.id, answers } });
+      setResult(r);
+      if (r.ok) reachGoal("calc_result", { scenario: scenario.id });
     } finally {
       setBusy(false);
     }

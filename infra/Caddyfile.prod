@@ -5,8 +5,15 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
+		# Сайт нельзя встроить в чужую страницу (защита от подмены кликов)
+		X-Frame-Options SAMEORIGIN
+		Content-Security-Policy "frame-ancestors 'self'"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		-Server
 	}
+	# Сайту нужны только GET, HEAD и POST — остальные методы (TRACE, PUT, DELETE…) не пропускаем
+	@badmethod not method GET HEAD POST
+	respond @badmethod 405
 	# Адрес с двойной косой чертой (//services) — сразу одним переходом на https и правильный путь
 	@dslash path_regexp dslash ^//+(.*)$
 	redir @dslash https://{host}/{re.dslash.1} permanent
@@ -22,7 +29,11 @@ www.{$SITE_DOMAIN} {
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
 		-Server
 	}
+	# Описание устройства API админки посторонним не нужно
+	@specs path /server/specs/*
+	respond @specs 404
 	reverse_proxy cms:8055
 }

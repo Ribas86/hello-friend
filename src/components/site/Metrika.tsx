@@ -1,11 +1,13 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { setMetrikaId } from "@/lib/metrika";
 
 type Ym = (id: number, method: string, ...args: unknown[]) => void;
 
 /** Сайт открывает страницы без перезагрузки, поэтому каждый переход отправляем в Метрику сами.
     Первую страницу Метрика считает при инициализации, её пропускаем. */
 export function MetrikaHits({ id }: { id: string }) {
+  setMetrikaId(id);
   const href = useRouterState({ select: (s) => s.location.href });
   const prev = useRef<string | null>(null);
   useEffect(() => {
