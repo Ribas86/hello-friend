@@ -1,0 +1,39 @@
+name: Page screenshots
+# Снимки страниц рабочего сайта (телефон и ПК) для проверки вида. Только чтение. Запуск — пуш в ветку page-shot.
+on:
+  push:
+    branches: [page-shot]
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PAGES: /weather
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i playwright@1 >/dev/null 2>&1 && npx playwright install --with-deps chromium webkit >/dev/null 2>&1
+      - name: Снимки
+        run: |
+          cat > shot.cjs <<'JS'
+          const { chromium, webkit, devices } = require('playwright');
+          (async () => {
+            for (const p of process.env.PAGES.split(' ')) {
+              for (const [name, type, opt] of [['iphone', webkit, devices['iPhone 13']], ['pc', chromium, { viewport: { width: 1440, height: 900 } }]]) {
+                const b = await type.launch(); const c = await b.newContext({ ...opt, locale: 'ru-RU', timezoneId: 'Europe/Moscow' }); const pg = await c.newPage();
+                const logs = []; pg.on('console', m => logs.push(m.type() + ': ' + m.text())); pg.on('pageerror', e => logs.push('pageerror: ' + e.message));
+                await pg.goto('https://kveliti.ru' + p, { waitUntil: 'networkidle' }); await pg.waitForTimeout(4000);
+                const slug = p.replace(/\W+/g, '_') || 'home';
+                await pg.screenshot({ path: `${name}${slug}.png`, fullPage: true });
+                const txt = await pg.evaluate(() => document.querySelector('main')?.innerText.slice(0, 1500));
+                console.log(`=== ${name} ${p}\n${txt}\n--- console:\n${logs.join('\n')}`);
+                await b.close();
+              }
+            }
+          })();
+          JS
+          node shot.cjs
+      - uses: actions/upload-artifact@v4
+        with: { name: shots, path: '*.png' }
