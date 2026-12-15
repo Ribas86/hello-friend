@@ -28,7 +28,7 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/quality && docker compose ps --format "{{.Service}} {{.State}}" && echo "== directus $(docker compose exec -T cms node -p "require(\"/app/node_modules/directus/package.json\").version" 2>/dev/null)";
+          ssh -i ~/.ssh/id "$DEPLOY_USER@$DEPLOY_HOST" 'cd /opt/quality && docker compose ps --format "{{.Service}} {{.State}}" && echo "== directus $(docker compose exec -T cms node -p "require(\"/app/node_modules/directus/package.json\").version" 2>/dev/null)"; echo "== cms health $(docker compose exec -T cms node -e "fetch(\"http://localhost:8055/server/health\").then(r=>{console.log(r.status);process.exit(r.ok?0:1)}).catch(e=>{console.log(e.message);process.exit(1)})" 2>&1; echo exit=$?)";
             echo "== резервные копии"; cat /opt/quality/backups/*.sha256 2>/dev/null;
             echo "== TLS ошибки за 30 минут"; docker compose logs --since 30m caddy 2>&1 | grep -aiE "handshake|tls" | tail -n 8;
             docker compose logs --since 2h caddy 2>&1 | grep -aoE "\"msg\":\"(certificate obtained successfully|could not get certificate from issuer|obtaining certificate)[^\"]*\"[^}]{0,120}" | tail -n 12'
