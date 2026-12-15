@@ -32,6 +32,7 @@ import {
   type Weather,
 } from "@/lib/weather";
 import { WeatherSky } from "@/components/site/WeatherSky";
+import { WeatherFrog } from "@/components/site/WeatherFrog";
 
 export const Route = createFileRoute("/weather")({
   head: () => ({
@@ -135,7 +136,11 @@ function Page() {
 
         {data && cur && (
           <div className="mt-10 space-y-4">
-            <Glass title="Почасовой прогноз" icon={Thermometer}>
+            <Glass
+              title="Почасовой прогноз"
+              icon={Thermometer}
+              extra={<WeatherFrog scene={scene} isDay={isDay} temp={cur.temp} />}
+            >
               <div className="-mx-1 flex gap-1 overflow-x-auto pb-1">
                 {data.hourly.map((h, i) => {
                   const I = icon(h.code, h.isDay);
@@ -211,14 +216,19 @@ function Glass({
   title,
   icon: I,
   children,
+  extra,
 }: {
   title: string;
   icon: LucideIcon;
   children: ReactNode;
+  extra?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-white/15 bg-white/10 p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl">
-      <p className="mb-3 flex items-center gap-1.5 border-b border-white/15 pb-2 text-xs font-semibold text-white/70">
+    <div className="relative rounded-2xl border border-white/15 bg-white/10 p-4 shadow-[0_8px_32px_rgba(0,0,0,0.12)] backdrop-blur-xl">
+      {extra}
+      <p
+        className={`mb-3 flex items-center gap-1.5 border-b border-white/15 pb-2 text-xs font-semibold text-white/70 ${extra ? "pl-[92px] sm:pl-[104px]" : ""}`}
+      >
         <I className="h-3.5 w-3.5" aria-hidden="true" />
         {title}
       </p>

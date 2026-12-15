@@ -123,6 +123,7 @@ export function demoWeather(kind: string): Weather {
     rain: 63,
     storm: 95,
     clear: 0,
+    hot: 0,
     night: 0,
     partly: 2,
     cloudy: 3,
@@ -130,7 +131,7 @@ export function demoWeather(kind: string): Weather {
   };
   const code = codes[kind] ?? 73;
   const isDay = kind !== "night";
-  const base = kind === "snow" ? -6 : kind === "clear" ? 18 : 6;
+  const base = kind === "snow" ? -6 : kind === "hot" ? 28 : kind === "clear" ? 18 : 6;
   const today = new Date();
   const ymd = (d: Date) => d.toISOString().slice(0, 10);
   const hourly = Array.from({ length: 24 }, (_, i) => {
@@ -141,7 +142,7 @@ export function demoWeather(kind: string): Weather {
       temp: Math.round(base + 3 * Math.sin(((h - 9) / 24) * 2 * Math.PI)),
       code: i < 6 ? code : ([2, 3, code, 1][i % 4] ?? 3),
       isDay: h >= 8 && h < 17,
-      pop: kind === "clear" || kind === "night" ? 0 : i < 6 ? 80 : 20 + ((i * 13) % 50),
+      pop: kind === "clear" || kind === "hot" || kind === "night" ? 0 : i < 6 ? 80 : 20 + ((i * 13) % 50),
     };
   });
   const dcodes = [code, 3, 71, 2, 0, 63, 3];
