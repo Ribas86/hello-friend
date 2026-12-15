@@ -33,8 +33,8 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           CONTENT_FILE: private-2026-12.json
-          SCRIPT: settings-address.mjs
+          SCRIPT: settings-security.mjs
           PAGE_PREFIX: ""
           SLUGS: ""
-          CHECK_PATHS: /contacts /
-          CHECK_TEXT: пом. 5
+          CHECK_PATHS: /
+          CHECK_TEXT: kveliti
