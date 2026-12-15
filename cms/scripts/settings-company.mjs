@@ -5,7 +5,7 @@ import { login, api } from "./lib.mjs";
 const values = {
   company_name: "ООО «Центр «Квэлити»»",
   short_name: "Центр Квэлити",
-  address: "127106, г. Москва, ул. Гостиничная, д. 5",
+  address: "127106, г. Москва, ул. Гостиничная, д. 5, пом. 5",
 };
 await login();
 const before = (await api("GET", "/items/site_settings?fields=company_name,short_name,address"))

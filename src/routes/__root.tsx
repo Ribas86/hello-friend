@@ -158,7 +158,7 @@ function RootComponent() {
             "@type": "PostalAddress",
             postalCode: "127106",
             addressLocality: "Москва",
-            streetAddress: "ул. Гостиничная, д. 5",
+            streetAddress: "ул. Гостиничная, д. 5, пом. 5",
             addressCountry: "RU",
           }
         : site.company.address,

@@ -7,7 +7,7 @@ export const company = {
   years: null as number | null, // не подтверждено; задаётся в админке (site_settings.years)
   phone: null as string | null,
   email: null as string | null,
-  address: "127106, г. Москва, ул. Гостиничная, д. 5" as string | null,
+  address: "127106, г. Москва, ул. Гостиничная, д. 5, пом. 5" as string | null,
 };
 
 /** Реквизиты — как в учредительных документах (даны заказчиком 19.11.2026) */
@@ -16,7 +16,7 @@ export const legal = {
   inn: "7723683094",
   kpp: "771501001",
   ogrn: "5087746301528",
-  address: "127106, г. Москва, ул. Гостиничная, д. 5",
+  address: "127106, г. Москва, ул. Гостиничная, д. 5, пом. 5",
 };
 
 /** Регион работы. В title пишем коротко, в тексте полностью. */
