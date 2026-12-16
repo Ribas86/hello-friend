@@ -1,0 +1,31 @@
+name: Lighthouse diagnostics
+# Разбор скорости главной: сдвиги вёрстки, долгие задачи, скрипты; с Метрикой и без неё. Только чтение.
+on:
+  push:
+    branches: [lh-diag]
+permissions:
+  contents: read
+jobs:
+  lh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g lighthouse@12 >/dev/null 2>&1
+      - name: Замеры
+        run: |
+          for mode in metrika no-metrika; do
+            for run in 1 2; do
+              extra=""; [ $mode = no-metrika ] && extra="--blocked-url-patterns=*mc.yandex.ru*"
+              lighthouse "https://kveliti.ru/" --quiet --chrome-flags="--headless=new --no-sandbox" --only-categories=performance $extra --output=json --output-path=lh.json >/dev/null 2>&1
+              node -e '
+                const r=require("./lh.json"),a=r.audits;
+                console.log(`== ${process.argv[1]} #${process.argv[2]}: perf ${Math.round(r.categories.performance.score*100)} LCP ${a["largest-contentful-paint"].displayValue} CLS ${a["cumulative-layout-shift"].displayValue} TBT ${a["total-blocking-time"].displayValue}`);
+                const ls=a["layout-shifts"]||a["layout-shift-elements"]; for (const i of (ls?.details?.items||[]).slice(0,5)) console.log("  shift", (i.score??i.contribution??"").toString().slice(0,6), (i.node?.snippet||i.node?.selector||"").slice(0,160));
+                for (const i of (a["bootup-time"]?.details?.items||[]).slice(0,5)) console.log("  js", Math.round(i.total), "ms", i.url.slice(-70));
+                for (const i of (a["long-tasks"]?.details?.items||[]).slice(0,6)) console.log("  long", Math.round(i.duration), "ms", (i.url||"").slice(-70));
+                const mt=a["mainthread-work-breakdown"]?.details?.items||[]; console.log("  main:", mt.slice(0,5).map(i=>i.groupLabel+" "+Math.round(i.duration)).join(", "));
+              ' $mode $run
+            done
+          done
