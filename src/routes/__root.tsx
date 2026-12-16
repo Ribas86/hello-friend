@@ -14,6 +14,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { getSiteContent } from "@/lib/cms.functions";
+import manrope400 from "@fontsource/manrope/files/manrope-cyrillic-400-normal.woff2?url";
+import manrope600 from "@fontsource/manrope/files/manrope-cyrillic-600-normal.woff2?url";
+import manrope700 from "@fontsource/manrope/files/manrope-cyrillic-700-normal.woff2?url";
 import appCss from "../styles.css?url";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -97,6 +100,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      // Основные начертания кириллицы грузим сразу, чтобы заголовки не перестраивались при подмене шрифта
+      ...[manrope400, manrope600, manrope700].map((href) => ({
+        rel: "preload",
+        href,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous" as const,
+      })),
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
@@ -179,7 +190,9 @@ function RootComponent() {
       {site.metrikaId && (
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(${site.metrikaId},"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true});`,
+            // Сам код Метрики грузим после первого действия посетителя или через 3 с после загрузки,
+            // чтобы он не тормозил первый показ страницы. Вызовы ym() до этого копятся в очереди.
+            __html: `(function(m,e,t,r,i){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();var d=0;function l(){if(d)return;d=1;var k=e.createElement(t),a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a)}["scroll","pointerdown","keydown","touchstart"].forEach(function(v){m.addEventListener(v,l,{once:true,passive:true})});if(e.readyState==="complete")setTimeout(l,3000);else m.addEventListener("load",function(){setTimeout(l,3000)})})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(${site.metrikaId},"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true});`,
           }}
         />
       )}
