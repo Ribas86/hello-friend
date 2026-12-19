@@ -13,6 +13,7 @@ export function PageHero({
   title,
   lead,
   image,
+  imageAlt,
   crumbs,
   children,
   compact,
@@ -21,6 +22,8 @@ export function PageHero({
   title: string;
   lead?: string;
   image?: Pic;
+  /** Описание фото для поиска по картинкам и экранных дикторов. */
+  imageAlt?: string;
   crumbs?: Crumb[];
   children?: ReactNode;
   /** Низкая шапка: страница-инструмент, содержимое должно быть видно сразу */
@@ -40,7 +43,7 @@ export function PageHero({
       {image && (
         <Picture
           pic={image}
-          alt=""
+          alt={imageAlt ?? ""}
           priority
           className="hero-pic absolute inset-0 h-full w-full object-cover"
         />

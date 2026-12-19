@@ -81,7 +81,15 @@ export function WeatherFrog({ scene, isDay, temp }: Props) {
             <ellipse cx="36" cy="66" rx="2.4" ry="1.7" fill="#2f7a3a" opacity="0.4" />
 
             {/* горловой мешок */}
-            <ellipse className="frog-throat" cx="60" cy="52" rx="8" ry="3.4" fill="#dcebb4" opacity="0.85" />
+            <ellipse
+              className="frog-throat"
+              cx="60"
+              cy="52"
+              rx="8"
+              ry="3.4"
+              fill="#dcebb4"
+              opacity="0.85"
+            />
 
             {hat && (
               <g>

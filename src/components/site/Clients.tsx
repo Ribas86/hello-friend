@@ -54,7 +54,7 @@ export function Clients() {
                 {c.mark && (
                   <img
                     src={c.mark}
-                    alt=""
+                    alt={`Логотип ${c.name}`}
                     width={40}
                     height={40}
                     loading="lazy"

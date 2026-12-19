@@ -9,7 +9,9 @@ if (!file) throw new Error("Укажите файл с датами");
 const dates = JSON.parse(readFileSync(file, "utf8"));
 await login();
 for (const [slug, date] of Object.entries(dates)) {
-  const found = (await api("GET", `/items/articles?filter[slug][_eq]=${slug}&fields=id,published_at`))?.data;
+  const found = (
+    await api("GET", `/items/articles?filter[slug][_eq]=${slug}&fields=id,published_at`)
+  )?.data;
   if (!found?.[0]) {
     console.log("нет статьи:", slug);
     continue;

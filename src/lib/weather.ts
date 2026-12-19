@@ -142,7 +142,12 @@ export function demoWeather(kind: string): Weather {
       temp: Math.round(base + 3 * Math.sin(((h - 9) / 24) * 2 * Math.PI)),
       code: i < 6 ? code : ([2, 3, code, 1][i % 4] ?? 3),
       isDay: h >= 8 && h < 17,
-      pop: kind === "clear" || kind === "hot" || kind === "night" ? 0 : i < 6 ? 80 : 20 + ((i * 13) % 50),
+      pop:
+        kind === "clear" || kind === "hot" || kind === "night"
+          ? 0
+          : i < 6
+            ? 80
+            : 20 + ((i * 13) % 50),
     };
   });
   const dcodes = [code, 3, 71, 2, 0, 63, 3];
