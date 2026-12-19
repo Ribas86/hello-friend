@@ -56,6 +56,7 @@ type ServiceRow = {
   title: string;
   short: string | null;
   description: string | null;
+  body: string | null;
   audience_text: string | null;
   steps: unknown;
   works: unknown;
@@ -67,6 +68,7 @@ type DirectionRow = {
   title: string;
   short: string | null;
   description: string | null;
+  body: string | null;
   sort: number | null;
 };
 type RedirectRow = { from_path: string; to_path: string; status_code: number | null };
@@ -91,10 +93,10 @@ async function loadFromCms(): Promise<CmsContent> {
   const published = "filter[status][_eq]=published";
   const [dirRows, rows, faqRows, s, redirectRows] = await Promise.all([
     directus<DirectionRow[]>(
-      `/items/directions?${published}&sort=sort&limit=-1&fields=slug,title,short,description,sort`,
+      `/items/directions?${published}&sort=sort&limit=-1&fields=slug,title,short,description,body,sort`,
     ),
     directus<ServiceRow[]>(
-      `/items/services?${published}&sort=sort&limit=-1&fields=slug,title,short,description,audience_text,steps,works,direction.slug,related.related_services_id.slug`,
+      `/items/services?${published}&sort=sort&limit=-1&fields=slug,title,short,description,body,audience_text,steps,works,direction.slug,related.related_services_id.slug`,
     ),
     directus<FaqRow[]>(
       `/items/service_faq?${published}&sort=sort&limit=-1&fields=question,answer,service.slug`,
@@ -111,6 +113,7 @@ async function loadFromCms(): Promise<CmsContent> {
     title: r.title,
     short: r.short ?? "",
     description: r.description ?? "",
+    body: r.body ?? "",
     audience: r.audience_text ?? "",
     steps: titles(r.steps),
     works: titles(r.works),
@@ -138,6 +141,7 @@ async function loadFromCms(): Promise<CmsContent> {
       title: d.title,
       short: d.short ?? "",
       description: d.description ?? "",
+      body: d.body ?? "",
       sort: d.sort ?? i + 1,
     })),
     services,

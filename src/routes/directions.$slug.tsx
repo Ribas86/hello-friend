@@ -1,3 +1,4 @@
+import { RichText } from "@/components/site/RichText";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { MAINTENANCE_DIRECTION } from "@/lib/site";
 import { DirectionLink } from "@/components/site/media";
@@ -47,6 +48,14 @@ function Page() {
         lead={direction.description}
         crumbs={[{ label: "Услуги", href: "/services" }, { label: direction.title }]}
       />
+      {direction.body && (
+        <Section>
+          <div className="max-w-3xl">
+            <h2 className="text-2xl sm:text-3xl">О направлении</h2>
+            <RichText text={direction.body} className="mt-4 text-[17px] leading-relaxed" />
+          </div>
+        </Section>
+      )}
       <Section eyebrow="Услуги" title="Что входит в направление">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => (

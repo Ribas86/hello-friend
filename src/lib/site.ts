@@ -151,6 +151,8 @@ export type Service = {
   title: string;
   short: string;
   description: string;
+  /** Подробный текст под первым экраном (разметка RichText). */
+  body?: string;
   audience: string;
   steps: string[];
   works: string[];
@@ -166,6 +168,8 @@ export type Direction = {
   title: string;
   short: string;
   description: string;
+  /** Подробный текст под первым экраном (разметка RichText). */
+  body?: string;
   sort: number;
 };
 export const directions: Direction[] = content.directions;

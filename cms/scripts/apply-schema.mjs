@@ -63,6 +63,10 @@ const collections = {
       f("title", "str", required),
       f("short", "text", { note: "Короткое описание для карточки" }),
       f("description", "text", { interface: "input-multiline" }),
+      f("body", "text", {
+        interface: "input-multiline",
+        note: "Подробный текст под первым экраном. Абзацы — через пустую строку, список — строки с «- », ссылка — [текст](/адрес).",
+      }),
       ...seo,
     ],
   },
@@ -76,6 +80,10 @@ const collections = {
       f("title", "str", required),
       f("short", "text", { note: "Короткое описание для карточки" }),
       f("description", "text", { interface: "input-multiline" }),
+      f("body", "text", {
+        interface: "input-multiline",
+        note: "Подробный текст под первым экраном. Абзацы — через пустую строку, список — строки с «- », ссылка — [текст](/адрес).",
+      }),
       f("audience_text", "text", { note: "Кому подходит" }),
       f("steps", "json", {
         interface: "list",

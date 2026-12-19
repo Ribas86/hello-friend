@@ -1,3 +1,4 @@
+import { RichText } from "@/components/site/RichText";
 import { region } from "@/lib/site";
 import { useSite } from "@/lib/use-site";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -86,6 +87,12 @@ function Page() {
         </Link>
       </PageHero>
       <Section>
+        {s.body && (
+          <div className="mb-10 max-w-3xl">
+            <h2 className="text-2xl sm:text-3xl">Об услуге</h2>
+            <RichText text={s.body} className="mt-4 text-[17px] leading-relaxed" />
+          </div>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}

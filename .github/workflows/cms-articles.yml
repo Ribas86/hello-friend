@@ -1,6 +1,6 @@
 name: CMS content (production)
 # Публикация статей, услуг, цен и страниц в CMS на РАБОЧЕМ сервере (kveliti.ru). Запускается пушем в ветку cms-articles.
-# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs, services-publish.mjs, services-prices.mjs, calc-publish.mjs или private-publish.mjs) ниже.
+# Что публиковать — CONTENT_FILE и SCRIPT (articles-publish.mjs, services-publish.mjs, services-prices.mjs, calc-publish.mjs, private-publish.mjs или content-body.mjs) ниже.
 on:
   push:
     branches: [cms-articles]
@@ -32,8 +32,8 @@ jobs:
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          CONTENT_FILE: private-2026-12.json
-          SCRIPT: settings-security.mjs
+          CONTENT_FILE: body-2026-12.json
+          SCRIPT: content-body.mjs
           PAGE_PREFIX: ""
           SLUGS: ""
           CHECK_PATHS: /
